@@ -10,6 +10,8 @@ import { getOrganizerUnlockHash, organizerCookie, organizerLifetime, organizerPa
 import { isCalendarDate, isScheduleInput } from '@/lib/schedule';
 import type { ActionState } from '@/lib/types';
 
+const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+
 export async function unlockOrganizer(_: ActionState, formData: FormData): Promise<ActionState> {
   const session = await getSessionHash();
   if (!session || !verifyOrganizerKey(formData.get('adminKey'))) {
@@ -73,5 +75,31 @@ export async function saveOrganizerSchedule(_: ActionState, formData: FormData):
   revalidatePath(organizerPath);
   revalidatePath('/awards');
   revalidatePath('/');
+  return { ok: true };
+}
+
+export async function deleteOrganizerTheme(_: ActionState, formData: FormData): Promise<ActionState> {
+  const [session, unlock] = await Promise.all([getSessionHash(), getOrganizerUnlockHash()]);
+  if (!session || !unlock) return { error: 'O acesso de administrador expirou. Desbloqueie o painel novamente.' };
+
+  const theme = formData.get('themeId');
+  if (typeof theme !== 'string' || !uuid.test(theme)) return { error: 'Tema inválido.' };
+
+  try {
+    const result = await callAwards('awards_delete_theme', {
+      p_session_hash: session,
+      p_unlock_hash: unlock,
+      p_theme: theme,
+    });
+    if (result === 'unauthorized') return { error: 'O acesso de administrador expirou. Desbloqueie o painel novamente.' };
+    if (result === 'closed') return { error: 'A exclusão só está disponível enquanto a votação estiver aberta.' };
+    if (result === 'not_found') return { error: 'Esse tema já não está disponível. Atualize o painel.' };
+    if (result !== 'ok') return { error: 'Não foi possível excluir o tema. Tente novamente.' };
+  } catch {
+    return { error: 'Não foi possível excluir o tema. Tente novamente.' };
+  }
+
+  revalidatePath(organizerPath);
+  revalidatePath('/awards');
   return { ok: true };
 }

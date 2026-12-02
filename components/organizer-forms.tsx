@@ -2,8 +2,8 @@
 
 import { useEffect, useActionState, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { saveOrganizerSchedule, unlockOrganizer } from '@/app/awards/admin/actions';
-import type { ActionState } from '@/lib/types';
+import { deleteOrganizerTheme, saveOrganizerSchedule, unlockOrganizer } from '@/app/awards/admin/actions';
+import type { ActionState, OrganizerTheme } from '@/lib/types';
 
 const initial: ActionState = {};
 
@@ -69,5 +69,47 @@ export function OrganizerScheduleForm(props: ScheduleFormProps) {
         {pending ? 'Salvando…' : 'Salvar datas'}
       </button>
     </form>
+  );
+}
+
+export function OrganizerThemeManager({ themes, canDelete }: { themes: OrganizerTheme[]; canDelete: boolean }) {
+  return (
+    <section className="admin-themes" aria-labelledby="admin-themes-title">
+      <h2 id="admin-themes-title">Temas publicados</h2>
+      <p className="muted">
+        Excluir um tema também remove os votos dele e o voto de relevância, se houver.
+      </p>
+      {!canDelete && <p className="field-note muted">A exclusão fica disponível enquanto a votação estiver aberta.</p>}
+      {themes.length ? (
+        <ul className="admin-theme-list">
+          {themes.map((theme) => <OrganizerThemeRow key={theme.id} theme={theme} canDelete={canDelete} />)}
+        </ul>
+      ) : <p className="muted admin-themes-empty">Nenhum tema publicado.</p>}
+    </section>
+  );
+}
+
+function OrganizerThemeRow({ theme, canDelete }: { theme: OrganizerTheme; canDelete: boolean }) {
+  const [state, action, pending] = useActionState(deleteOrganizerTheme, initial);
+
+  return (
+    <li className="admin-theme-row">
+      <div>
+        <strong>{theme.title}</strong>
+        <p className="muted">
+          Criado por {theme.author} · {theme.voteCount} {theme.voteCount === 1 ? 'voto' : 'votos'}
+          {' · '}{theme.highlightVotes} {theme.highlightVotes === 1 ? 'voto de relevância' : 'votos de relevância'}
+        </p>
+        {state.error && <p className="feedback" role="alert">{state.error}</p>}
+      </div>
+      <form action={action} onSubmit={(event) => {
+        if (!window.confirm(`Excluir "${theme.title}" e todos os votos associados?`)) event.preventDefault();
+      }}>
+        <input type="hidden" name="themeId" value={theme.id} />
+        <button className="button button-delete" type="submit" disabled={!canDelete || pending}>
+          {pending ? 'Excluindo…' : 'Excluir'}
+        </button>
+      </form>
+    </li>
   );
 }

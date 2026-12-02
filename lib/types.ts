@@ -29,6 +29,7 @@ type DashboardBase = PublicSchedule & {
 
 export type OrganizerSchedule = PublicSchedule & { now: string; expiresAt: string; ceremonyDate: string };
 export type OrganizerAccess = { name: string } & ({ status: 'locked' } | (OrganizerSchedule & { status: 'unlocked' }));
+export type OrganizerTheme = { id: string; title: string; author: string; voteCount: number; highlightVotes: number };
 
 export type Ballot = DashboardBase & {
   phase: 'open' | 'waiting';

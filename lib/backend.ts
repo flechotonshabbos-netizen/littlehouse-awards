@@ -3,7 +3,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
-import type { Dashboard, GuestList, OrganizerAccess, PublicSchedule } from '@/lib/types';
+import type { Dashboard, GuestList, OrganizerAccess, OrganizerTheme, PublicSchedule } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
 export const sessionLifetime = 7 * 24 * 60 * 60;
@@ -42,6 +42,14 @@ type Rpc = {
   awards_organizer_schedule: {
     args: { p_session_hash: string; p_unlock_hash: string | null };
     result: OrganizerAccess | null;
+  };
+  awards_organizer_themes: {
+    args: { p_session_hash: string; p_unlock_hash: string };
+    result: OrganizerTheme[] | null;
+  };
+  awards_delete_theme: {
+    args: { p_session_hash: string; p_unlock_hash: string; p_theme: string };
+    result: 'ok' | 'unauthorized' | 'closed' | 'not_found';
   };
   awards_update_schedule: {
     args: {

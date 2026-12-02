@@ -237,6 +237,8 @@ svg { flex-shrink: 0; }
 .button-gold:hover:enabled { background: #f2ce8b; box-shadow: 0 0 1.3rem #e4b67026; }
 .button-outline { color: var(--gold-bright); border-color: #644b2d; background: #20180f; }
 .button-outline:hover:enabled { background: #2a2014; border-color: #aa8149; }
+.button-delete { color: #f4ad9b; border-color: #74433a; background: #291714; }
+.button-delete:hover:enabled { background: #3a1c17; border-color: #b06050; }
 .button-quiet { width: fit-content; color: var(--gold); background: transparent; }
 .button-quiet:hover { background: #eac38212; }
 .sign-in-submit { min-height: 3.15rem; margin-top: .2rem; }
@@ -444,6 +446,17 @@ svg { flex-shrink: 0; }
 .admin-form .feedback, .admin-success { margin-bottom: .8rem; }
 .admin-success { color: var(--gold-bright); }
 .field-note { font-size: .875rem; }
+.admin-themes { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.admin-themes h2 { font: 600 1.8rem/1.1 var(--serif); }
+.admin-themes > .muted { margin-top: .55rem; }
+.admin-theme-list { display: grid; gap: .75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+.admin-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem; border: 1px solid var(--line); border-radius: .35rem; background: #151310; }
+.admin-theme-row > div { min-width: 0; }
+.admin-theme-row strong { overflow-wrap: anywhere; }
+.admin-theme-row p { margin-top: .25rem; font-size: .875rem; }
+.admin-theme-row .feedback { margin-top: .55rem; }
+.admin-theme-row .button { flex-shrink: 0; }
+.admin-themes-empty { margin-top: 1rem; }
 .admin-photos-link { margin: 1.35rem 0 0; }
 
 .guest-directory-header { margin-bottom: 1.8rem; }

@@ -30,7 +30,7 @@ O horário inicial de encerramento é **19 de dezembro de 2026, às 10h**, e o d
 
 ## Organização da premiação
 
-Entre com o convite do Robert e abra **Organização**. A senha de administrador libera o painel por 15 minutos. Salve os três campos no horário de Fortaleza. Prazos já cumpridos ficam fixos, e a data da cerimônia pode ser corrigida depois da revelação. As alterações são gravadas no Supabase e entram em vigor sem novo deploy.
+Entre com o convite do Robert e abra **Organização**. A senha de administrador libera o painel por 15 minutos. Salve os três campos no horário de Fortaleza. Enquanto a votação estiver aberta, o painel também permite excluir temas publicados; a exclusão remove as opções e os votos associados. Prazos já cumpridos ficam fixos, e a data da cerimônia pode ser corrigida depois da revelação. As alterações são gravadas no Supabase e entram em vigor sem novo deploy.
 
 Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que ele escolha a própria foto ou passe a usar as iniciais. Na página **Convidados**, cada pessoa pode alterar o próprio nome de exibição e a própria foto. Os temas e resultados exibem o nome atualizado, e as senhas dos convites continuam valendo. O tutorial aparece uma vez por conta e pode ser reaberto com **Ver tutorial**.
 

@@ -1,12 +1,13 @@
 import { LockKeyhole } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { OrganizerScheduleForm, OrganizerUnlockForm } from '@/components/organizer-forms';
+import { OrganizerScheduleForm, OrganizerThemeManager, OrganizerUnlockForm } from '@/components/organizer-forms';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
 import { organizerPhotosPath } from '@/lib/guest-photos';
-import { getOrganizerUnlockHash } from '@/lib/organizer';
+import { getOrganizerUnlockHash, organizerPath } from '@/lib/organizer';
 import { toScheduleInput } from '@/lib/schedule';
+import type { OrganizerTheme } from '@/lib/types';
 
 export default async function OrganizerPage() {
   const session = await getSessionHash();
@@ -19,6 +20,17 @@ export default async function OrganizerPage() {
   if (!access) redirect('/awards');
 
   const unlocked = access.status === 'unlocked';
+  let themes: OrganizerTheme[] | null = null;
+  if (unlocked) {
+    const unlock = await getOrganizerUnlockHash();
+    if (!unlock) redirect(organizerPath);
+    themes = await callAwards('awards_organizer_themes', {
+      p_session_hash: session,
+      p_unlock_hash: unlock,
+    });
+    if (!themes) redirect(organizerPath);
+  }
+
   const revealAt = unlocked ? access.revealAt : (await callAwards('awards_public_schedule', {})).revealAt;
   const now = unlocked ? Date.parse(access.now) : 0;
   const milestones = unlocked ? [access.closeAt, access.revealAt].map(Date.parse) : [];
@@ -46,6 +58,10 @@ export default async function OrganizerPage() {
                 closeFixed={now >= Date.parse(access.closeAt)}
                 revealFixed={now >= Date.parse(access.revealAt)}
                 refreshAfterMs={refreshAfterMs}
+              />
+              <OrganizerThemeManager
+                themes={themes ?? []}
+                canDelete={now < Date.parse(access.closeAt)}
               />
               <Link href={organizerPhotosPath} className="button button-outline admin-photos-link">Fotos iniciais</Link>
             </>
