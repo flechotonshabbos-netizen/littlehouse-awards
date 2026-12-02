@@ -44,6 +44,7 @@ export type ThemeResult = {
   title: string;
   description: string | null;
   winners: (Option & { votes: number })[];
+  optionResults?: (Option & { votes: number })[];
   totalVotes: number;
   relevanceScore: number;
   relevancePosition: number | null;

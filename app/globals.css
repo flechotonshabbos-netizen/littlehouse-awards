@@ -723,7 +723,32 @@ svg { flex-shrink: 0; }
 .ranking li strong { min-width: 0; overflow-wrap: anywhere; }
 .ranking li > span:last-child { color: var(--muted); font-size: .9rem; }
 .rank-position { color: var(--gold-bright); min-width: 1.75rem; font: 600 1.7rem/1 var(--serif); }
-.result-highlight { display: flex; align-items: center; gap: .45rem; color: var(--gold-bright); margin: 0 0 .58rem; font-size: .875rem; font-weight: 620; }
+.theme-podium-names { gap: .7rem; }
+.theme-podium-names > div { display: grid; gap: .2rem; }
+.theme-podium-names a { color: var(--text); text-decoration-color: var(--medal); text-underline-offset: .2em; }
+.theme-podium-names a:hover { color: var(--medal); }
+.theme-podium-names span { font-size: .8rem; }
+.theme-results-grid { margin-top: 1.5rem; align-items: start; }
+.theme-results-grid h3 { scroll-margin-top: 5rem; }
+.theme-vote-disclosure summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--line);
+  color: var(--gold-bright);
+  font-size: .875rem;
+  cursor: pointer;
+  list-style: none;
+}
+.theme-vote-disclosure summary::-webkit-details-marker { display: none; }
+.theme-vote-disclosure summary:focus-visible { outline: 2px solid var(--gold); outline-offset: .15rem; }
+.theme-vote-disclosure .theme-vote-less,
+.theme-vote-disclosure[open] .theme-vote-more { display: none; }
+.theme-vote-disclosure[open] .theme-vote-less { display: inline; }
+.theme-vote-disclosure[open] summary svg { transform: rotate(180deg); }
+.theme-vote-disclosure .winners { margin: .25rem 0 0; }
 .winners { display: grid; gap: .35rem; padding: 0; list-style: none; }
 .winners li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .5rem; }
 .winners strong { overflow-wrap: anywhere; }

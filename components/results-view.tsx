@@ -1,16 +1,91 @@
-import { CalendarDays, Sparkle, Trophy } from 'lucide-react';
+import { CalendarDays, ChevronDown, Sparkle, Trophy } from 'lucide-react';
 import { GoldParticles } from '@/components/gold-particles';
 import { GuestAvatar } from '@/components/guest-avatar';
 import { HouseRanking } from '@/components/house-ranking';
 import { OptionLabel } from '@/components/option-label';
 import { HeroTitle, ResultsLights, Reveal } from '@/components/site-motion';
 import { formatCeremonyDate } from '@/lib/schedule';
-import type { AwardsResults } from '@/lib/types';
+import type { AwardsResults, ThemeResult } from '@/lib/types';
 
 type ResultsViewProps = {
   dashboard: Omit<AwardsResults, 'ceremonyDate'> & { ceremonyDate?: string };
   simulated?: boolean;
 };
+
+const podiumPositions = [1, 2, 3] as const;
+const visibleOptions = 5;
+
+function ThemePodium({ results }: { results: ThemeResult[] }) {
+  return (
+    <ol className="house-podium theme-podium" role="list" aria-label="Pódio dos temas mais relevantes">
+      {podiumPositions.map((position) => {
+        const themes = results.filter((theme) => theme.relevancePosition === position);
+
+        return (
+          <Reveal as="li" key={position} className={'podium-place podium-place-' + position} order={3 - position} effect="podium">
+            {themes.length ? (
+              <div className="podium-person theme-podium-names">
+                {themes.map((theme) => (
+                  <div key={theme.id}>
+                    <a href={'#tema-' + theme.id}><strong>{theme.title}</strong></a>
+                    <span className="muted">Saldo {theme.relevanceScore}</span>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="podium-empty">Sem colocado</p>}
+            <p className="podium-step">{position}º <span>lugar</span></p>
+          </Reveal>
+        );
+      })}
+    </ol>
+  );
+}
+
+function ThemeVoteList({ options, label, start }: {
+  options: ThemeResult['winners'];
+  label: string;
+  start?: number;
+}) {
+  return (
+    <ol className="winners" aria-label={label} start={start}>
+      {options.map((option) => (
+        <li key={option.id}>
+          {option.nomineeId !== null
+            ? <GuestAvatar name={option.label} photoId={option.photoId} compact />
+            : <Trophy size={17} aria-hidden="true" />}
+          <strong><OptionLabel option={option} /></strong>
+          <span>{option.votes} {option.votes === 1 ? 'voto' : 'votos'}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ThemeResults({ theme, order }: { theme: ThemeResult; order: number }) {
+  const options = theme.optionResults ?? theme.winners;
+  const remaining = options.slice(visibleOptions);
+
+  return (
+    <Reveal className="theme-card result-card" order={order}>
+      <h3 id={'tema-' + theme.id}>{theme.title}</h3>
+      {theme.description && <p className="theme-description">{theme.description}</p>}
+      {options.length ? (
+        <ThemeVoteList options={options.slice(0, visibleOptions)} label={'Mais votados em ' + theme.title} />
+      ) : <p className="muted">Nenhum voto neste tema.</p>}
+      {remaining.length > 0 && (
+        <details className="theme-vote-disclosure">
+          <summary>
+            <span className="theme-vote-more">Ver {remaining.length} {remaining.length === 1 ? 'opção a mais' : 'opções a mais'}</span>
+            <span className="theme-vote-less">Mostrar menos</span>
+            <ChevronDown size={18} aria-hidden="true" />
+          </summary>
+          <ThemeVoteList options={remaining} start={visibleOptions + 1} label={'Demais opções em ' + theme.title} />
+        </details>
+      )}
+      <p className="result-count">{theme.totalVotes} {theme.totalVotes === 1 ? 'voto' : 'votos'} na categoria · Saldo de relevância {theme.relevanceScore}</p>
+    </Reveal>
+  );
+}
 
 export function ResultsView({ dashboard, simulated = false }: ResultsViewProps) {
   return (
@@ -72,31 +147,14 @@ export function ResultsView({ dashboard, simulated = false }: ResultsViewProps) 
           </div>
         </div>
         {dashboard.results.length ? (
-          <div className="theme-grid">
-            {dashboard.results.map((theme, index) => (
-              <Reveal className="theme-card result-card" key={theme.id} order={index % 4}>
-                {theme.relevancePosition !== null && (
-                  <p className="result-highlight"><Sparkle size={16} aria-hidden="true" /> {theme.relevancePosition}º em relevância</p>
-                )}
-                <h3>{theme.title}</h3>
-                {theme.description && <p className="theme-description">{theme.description}</p>}
-                {theme.winners.length ? (
-                  <ul className="winners" aria-label={theme.winners.length > 1 ? 'Vencedores empatados' : 'Vencedor'}>
-                    {theme.winners.map((winner) => (
-                      <li key={winner.id}>
-                        {winner.nomineeId !== null
-                          ? <GuestAvatar name={winner.label} photoId={winner.photoId} compact />
-                          : <Trophy size={17} aria-hidden="true" />}
-                        <strong><OptionLabel option={winner} /></strong>
-                        <span>{winner.votes} {winner.votes === 1 ? 'voto' : 'votos'}</span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : <p className="muted">Sem vencedor.</p>}
-                <p className="result-count">{theme.totalVotes} {theme.totalVotes === 1 ? 'voto' : 'votos'} na categoria · Saldo de relevância {theme.relevanceScore}</p>
-              </Reveal>
-            ))}
-          </div>
+          <>
+            {dashboard.results.some((theme) => theme.relevancePosition !== null) && <ThemePodium results={dashboard.results} />}
+            <div className="theme-grid theme-results-grid">
+              {dashboard.results.map((theme, index) => (
+                <ThemeResults key={theme.id} theme={theme} order={index % 4} />
+              ))}
+            </div>
+          </>
         ) : <p className="empty-state muted">Nenhum tema publicado.</p>}
       </section>
     </>
