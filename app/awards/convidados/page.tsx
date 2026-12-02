@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { GuestAvatar } from '@/components/guest-avatar';
 import { GuestNameEditor } from '@/components/guest-name-editor';
 import { GuestPhotoEditor, GuestPhotoLike } from '@/components/guest-photo-controls';
+import { Reveal } from '@/components/site-motion';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
 
@@ -28,10 +29,10 @@ export default async function GuestsPage() {
           <p className="muted">Edite seu perfil e curta as fotos dos seus amigos.</p>
         </header>
         <div className="guest-grid">
-          {directory.guests.map((guest) => {
+          {directory.guests.map((guest, index) => {
             const own = guest.id === directory.viewer.id;
             return (
-              <article key={guest.id} className={'theme-card guest-card' + (own ? ' guest-card-own' : '')}>
+              <Reveal key={guest.id} className={'theme-card guest-card' + (own ? ' guest-card-own' : '')} order={index % 4}>
                 <div className="guest-identity">
                   <GuestAvatar name={guest.name} photoId={guest.photoId} />
                   <div>
@@ -48,7 +49,7 @@ export default async function GuestsPage() {
                 ) : guest.photoId ? (
                   <GuestPhotoLike name={guest.name} photoId={guest.photoId} liked={guest.liked} count={guest.likeCount} />
                 ) : null}
-              </article>
+              </Reveal>
             );
           })}
         </div>

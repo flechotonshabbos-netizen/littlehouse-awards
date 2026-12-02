@@ -6,15 +6,16 @@ export type Option = {
   photoId: string | null;
 };
 export type Nominee = { id: string; name: string };
+export type RelevanceVote = -1 | 0 | 1;
 
 export type Theme = {
   id: string;
   title: string;
   description: string | null;
-  author: string;
-  authorPhotoId: string | null;
   options: Option[];
   selectedOptionId: string | null;
+  relevanceScore: number;
+  myRelevanceVote: RelevanceVote;
 };
 
 export type PublicSchedule = {
@@ -29,33 +30,38 @@ type DashboardBase = PublicSchedule & {
 
 export type OrganizerSchedule = PublicSchedule & { now: string; expiresAt: string; ceremonyDate: string };
 export type OrganizerAccess = { name: string } & ({ status: 'locked' } | (OrganizerSchedule & { status: 'unlocked' }));
-export type OrganizerTheme = { id: string; title: string; author: string; voteCount: number; highlightVotes: number };
+export type OrganizerTheme = { id: string; title: string; voteCount: number; relevanceScore: number };
 
 export type Ballot = DashboardBase & {
   phase: 'open' | 'waiting';
   themes: Theme[];
   nominees: Nominee[];
-  highlightThemeId: string | null;
 };
 
 export type ThemeResult = {
   id: string;
   title: string;
   description: string | null;
-  author: string;
-  authorPhotoId: string | null;
   winners: (Option & { votes: number })[];
   totalVotes: number;
-  highlightVotes: number;
-  highlightPosition: number | null;
+  relevanceScore: number;
+  relevancePosition: number | null;
 };
 
-export type Results = DashboardBase & {
-  phase: 'revealed';
+export type AwardsResults = {
   ceremonyDate: string;
-  ranking: { id: string; name: string; wins: number; position: number }[];
+  ranking: { id: string; name: string; photoId: string | null; wins: number; position: number }[];
+  mostVoted: { id: string; name: string; photoId: string | null; votes: number; position: number }[];
   results: ThemeResult[];
 };
+
+export type Results = DashboardBase & AwardsResults & { phase: 'revealed' };
+export type GuestResults = Pick<DashboardBase, 'viewer' | 'now' | 'revealAt'> & (
+  | { mode: 'locked' }
+  | (Omit<AwardsResults, 'ceremonyDate'> & { mode: 'simulated' })
+  | (AwardsResults & { mode: 'revealed' })
+);
+export type OrganizerPreview = AwardsResults & Pick<OrganizerSchedule, 'now' | 'expiresAt' | 'revealAt'> & { name: string };
 
 export type Dashboard = Ballot | Results;
 export type ActionState = { error?: string; ok?: boolean };

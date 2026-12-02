@@ -2,6 +2,8 @@ import '@fontsource/cormorant-garamond/latin-600.css';
 import '@fontsource/cormorant-garamond/latin-600-italic.css';
 import '@fontsource-variable/geist';
 import type { Metadata } from 'next';
+import { GoldParticles } from '@/components/gold-particles';
+import { SiteMotion } from '@/components/site-motion';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -13,7 +15,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <GoldParticles />
+        <SiteMotion>{children}</SiteMotion>
+      </body>
     </html>
   );
 }

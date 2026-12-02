@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
 
 export const organizerPath = '/awards/admin';
+export const organizerPreviewPath = organizerPath + '/simulacao';
 export const organizerCookie = 'littlehouse_organizer';
 export const organizerLifetime = 15 * 60;
 

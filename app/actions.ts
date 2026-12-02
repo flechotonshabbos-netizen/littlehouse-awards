@@ -94,7 +94,7 @@ async function mutate(
   revalidatePath('/awards');
   if (result === 'ok') return { ok: true };
   if (result === 'closed') return { error: 'A votação já encerrou.' };
-  return { error: errors[result] ?? (result === 'duplicate' ? 'Seu voto já foi registrado.' : invalid) };
+  return { error: errors[result] ?? invalid };
 }
 
 export async function createTheme(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -143,13 +143,16 @@ export async function castVote(_: ActionState, formData: FormData): Promise<Acti
   );
 }
 
-export async function castHighlightVote(_: ActionState, formData: FormData): Promise<ActionState> {
+export async function setRelevanceVote(_: ActionState, formData: FormData): Promise<ActionState> {
   const theme = readField(formData, 'theme');
-  if (!uuid.test(theme)) return { error: 'Escolha um tema.' };
+  const vote = readField(formData, 'relevance');
+  if (!uuid.test(theme) || (vote !== '-1' && vote !== '0' && vote !== '1')) {
+    return { error: 'O voto de relevância é inválido.' };
+  }
+  const value = vote === '1' ? 1 : vote === '-1' ? -1 : 0;
 
   return mutate(
-    (p_session_hash) => callAwards('awards_vote_highlight', { p_session_hash, p_theme: theme }),
-    'Escolha um dos temas disponíveis.',
-    { duplicate: 'Seu voto de relevância já foi registrado.' },
+    (p_session_hash) => callAwards('awards_set_relevance_vote', { p_session_hash, p_theme: theme, p_value: value }),
+    'Esse tema já não está disponível.',
   );
 }

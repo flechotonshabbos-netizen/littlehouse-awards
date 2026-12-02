@@ -5,7 +5,7 @@ import { OrganizerScheduleForm, OrganizerThemeManager, OrganizerUnlockForm } fro
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
 import { organizerPhotosPath } from '@/lib/guest-photos';
-import { getOrganizerUnlockHash, organizerPath } from '@/lib/organizer';
+import { getOrganizerUnlockHash, organizerPath, organizerPreviewPath } from '@/lib/organizer';
 import { toScheduleInput } from '@/lib/schedule';
 import type { OrganizerTheme } from '@/lib/types';
 
@@ -63,7 +63,10 @@ export default async function OrganizerPage() {
                 themes={themes ?? []}
                 canDelete={now < Date.parse(access.closeAt)}
               />
-              <Link href={organizerPhotosPath} className="button button-outline admin-photos-link">Fotos iniciais</Link>
+              <div className="admin-links">
+                <Link href={organizerPreviewPath} prefetch={false} className="button button-outline">Simular resultados</Link>
+                <Link href={organizerPhotosPath} className="button button-outline">Fotos iniciais</Link>
+              </div>
             </>
           ) : <OrganizerUnlockForm />}
         </section>

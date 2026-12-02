@@ -20,12 +20,7 @@ const votingSteps = [
   {
     id: 'themes-title',
     title: 'Temas da premiação',
-    description: 'Veja as categorias e os votos que você registrou. Cada tema aceita um voto por convidado.',
-  },
-  {
-    id: 'highlight-title',
-    title: 'Tema Mais Relevante',
-    description: 'Escolha um tema para receber seu voto de destaque na premiação.',
+    description: 'Vote em uma opção por tema. Para avaliar o tema, a seta para cima (↑) soma 1 ao saldo de relevância e a seta para baixo (↓) subtrai 1. Aperte a mesma seta de novo para retirar seu voto. Esse saldo define o ranking dos temas mais relevantes.',
   },
 ];
 

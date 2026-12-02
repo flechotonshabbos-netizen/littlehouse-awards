@@ -1,6 +1,6 @@
 # Little House Awards 2026
 
-Premiação privada para os 17 convidados do Little House. Cada pessoa entra com a senha do convite, pode publicar vários temas e tem um voto por tema, além de um voto separado para **Tema Mais Relevante**.
+Premiação privada para os 17 convidados do Little House. Cada pessoa entra com a senha do convite, pode publicar temas anônimos e tem um voto por tema. As setas registram um voto de relevância por pessoa e tema, que vale +1 ou −1 no saldo. Tanto a escolha na categoria quanto o voto de relevância podem ser alterados até o encerramento.
 
 Quem cria um tema pode incluir uma descrição opcional de até 500 caracteres e completar a votação com opções de texto livre. Todos os convidados começam selecionados. O autor pode desmarcar nomes individualmente ou limpar a seleção. Cada tema precisa ter de 2 a 20 opções no total.
 
@@ -32,7 +32,9 @@ O horário inicial de encerramento é **19 de dezembro de 2026, às 10h**, e o d
 
 Entre com o convite do Robert e abra **Organização**. A senha de administrador libera o painel por 15 minutos. Salve os três campos no horário de Fortaleza. Enquanto a votação estiver aberta, o painel também permite excluir temas publicados; a exclusão remove as opções e os votos associados. Prazos já cumpridos ficam fixos, e a data da cerimônia pode ser corrigida depois da revelação. As alterações são gravadas no Supabase e entram em vigor sem novo deploy.
 
-Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que ele escolha a própria foto ou passe a usar as iniciais. Na página **Convidados**, cada pessoa pode alterar o próprio nome de exibição e a própria foto. Os temas e resultados exibem o nome atualizado, e as senhas dos convites continuam valendo. O tutorial aparece uma vez por conta e pode ser reaberto com **Ver tutorial**.
+Na aba **Resultados**, os convidados podem simular a revelação com os temas atuais e votos fictícios. A apuração oficial e a data da cerimônia aparecem quando chega o horário da revelação. A simulação administrativa fica disponível no painel desbloqueado.
+
+Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que ele escolha a própria foto ou passe a usar as iniciais. Na página **Convidados**, cada pessoa pode alterar o próprio nome de exibição e a própria foto. As listas de indicados e vencedores exibem o nome atualizado, e as senhas dos convites continuam valendo. O tutorial aparece uma vez por conta e pode ser reaberto com **Ver tutorial**.
 
 Para um ambiente Supabase novo, crie no Storage o bucket privado `awards-avatars`, limitado a `image/webp` e 1 MB por objeto. A aplicação aceita JPG, PNG e WebP de até 3 MB e grava a versão quadrada em WebP pelo servidor.
 

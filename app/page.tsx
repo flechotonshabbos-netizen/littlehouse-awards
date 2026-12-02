@@ -1,6 +1,8 @@
 import { Sparkle } from 'lucide-react';
 import { redirect } from 'next/navigation';
+import { GoldParticles } from '@/components/gold-particles';
 import { SignInForm } from '@/components/sign-in-form';
+import { HeroTitle } from '@/components/site-motion';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
 
@@ -17,11 +19,12 @@ export default async function LoginPage() {
       <SiteHeader />
       <main className="entry-frame" aria-labelledby="entry-title">
         <div className="entry-art" aria-hidden="true" />
+        <GoldParticles hero />
         <div className="corner corner-top" aria-hidden="true" />
         <div className="corner corner-bottom" aria-hidden="true" />
-        <div className="entry-copy entrance">
+        <div className="entry-copy">
           <p className="eyebrow entry-eyebrow"><span aria-hidden="true" /> Edição 2026</p>
-          <h1 id="entry-title">Little House <em>Awards.</em></h1>
+          <HeroTitle id="entry-title" lead="Little House" accent="Awards." />
           <div className="entry-divider" aria-hidden="true"><Sparkle size={14} strokeWidth={1.5} /></div>
           <p className="entry-intro">Uma premiação entre amigos. Entre com a senha do seu convite para participar.</p>
           <SignInForm />

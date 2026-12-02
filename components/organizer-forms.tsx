@@ -33,20 +33,26 @@ type ScheduleFormProps = {
   refreshAfterMs: number;
 };
 
-export function OrganizerScheduleForm(props: ScheduleFormProps) {
+export function OrganizerAccessRefresh({ refreshAfterMs }: { refreshAfterMs: number }) {
   const router = useRouter();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => router.refresh(), Math.max(0, refreshAfterMs) + 100);
+    return () => window.clearTimeout(timer);
+  }, [router, refreshAfterMs]);
+
+  return null;
+}
+
+export function OrganizerScheduleForm(props: ScheduleFormProps) {
   const [state, action, pending] = useActionState(saveOrganizerSchedule, initial);
   const [ceremony, setCeremony] = useState(props.ceremonyDate);
   const [close, setClose] = useState(props.closeAt);
   const [reveal, setReveal] = useState(props.revealAt);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => router.refresh(), Math.max(0, props.refreshAfterMs) + 100);
-    return () => window.clearTimeout(timer);
-  }, [router, props.refreshAfterMs]);
-
   return (
     <form action={action} className="admin-form">
+      <OrganizerAccessRefresh refreshAfterMs={props.refreshAfterMs} />
       <div className="composer-field">
         <label htmlFor="admin-ceremony">Data da cerimônia</label>
         <input id="admin-ceremony" name="ceremonyDate" type="date" required value={ceremony} onChange={(event) => setCeremony(event.target.value)} />
@@ -77,7 +83,7 @@ export function OrganizerThemeManager({ themes, canDelete }: { themes: Organizer
     <section className="admin-themes" aria-labelledby="admin-themes-title">
       <h2 id="admin-themes-title">Temas publicados</h2>
       <p className="muted">
-        Excluir um tema também remove os votos dele e o voto de relevância, se houver.
+        Excluir um tema também remove os votos da categoria e de relevância.
       </p>
       {!canDelete && <p className="field-note muted">A exclusão fica disponível enquanto a votação estiver aberta.</p>}
       {themes.length ? (
@@ -97,8 +103,7 @@ function OrganizerThemeRow({ theme, canDelete }: { theme: OrganizerTheme; canDel
       <div>
         <strong>{theme.title}</strong>
         <p className="muted">
-          Criado por {theme.author} · {theme.voteCount} {theme.voteCount === 1 ? 'voto' : 'votos'}
-          {' · '}{theme.highlightVotes} {theme.highlightVotes === 1 ? 'voto de relevância' : 'votos de relevância'}
+          {theme.voteCount} {theme.voteCount === 1 ? 'voto' : 'votos'} na categoria · Saldo de relevância {theme.relevanceScore}
         </p>
         {state.error && <p className="feedback" role="alert">{state.error}</p>}
       </div>

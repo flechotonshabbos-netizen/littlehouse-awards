@@ -3,7 +3,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
-import type { Dashboard, GuestList, OrganizerAccess, OrganizerTheme, PublicSchedule } from '@/lib/types';
+import type { Dashboard, GuestList, GuestResults, OrganizerAccess, OrganizerPreview, OrganizerTheme, PublicSchedule, RelevanceVote } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
 export const sessionLifetime = 7 * 24 * 60 * 60;
@@ -15,6 +15,7 @@ type Rpc = {
   };
   awards_sign_out: { args: { p_session_hash: string }; result: null };
   awards_dashboard: { args: { p_session_hash: string }; result: Dashboard | null };
+  awards_guest_results: { args: { p_session_hash: string; p_preview: boolean }; result: GuestResults | null };
   awards_set_display_name: {
     args: { p_session_hash: string; p_name: string };
     result: 'ok' | 'unauthorized' | 'invalid' | 'duplicate';
@@ -47,6 +48,10 @@ type Rpc = {
     args: { p_session_hash: string; p_unlock_hash: string };
     result: OrganizerTheme[] | null;
   };
+  awards_organizer_preview: {
+    args: { p_session_hash: string; p_unlock_hash: string };
+    result: OrganizerPreview | null;
+  };
   awards_delete_theme: {
     args: { p_session_hash: string; p_unlock_hash: string; p_theme: string };
     result: 'ok' | 'unauthorized' | 'closed' | 'not_found';
@@ -74,11 +79,11 @@ type Rpc = {
   };
   awards_vote: {
     args: { p_session_hash: string; p_theme: string; p_option: string };
-    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'duplicate';
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed';
   };
-  awards_vote_highlight: {
-    args: { p_session_hash: string; p_theme: string };
-    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'duplicate';
+  awards_set_relevance_vote: {
+    args: { p_session_hash: string; p_theme: string; p_value: RelevanceVote };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed';
   };
 };
 
