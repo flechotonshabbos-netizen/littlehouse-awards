@@ -49,3 +49,14 @@ export type Results = DashboardBase & {
 
 export type Dashboard = Ballot | Results;
 export type ActionState = { error?: string; ok?: boolean };
+
+export type GuestProfile = {
+  id: string;
+  name: string;
+  photoId: string | null;
+  likeCount: number;
+  liked: boolean;
+  canSeed: boolean;
+};
+
+export type GuestList = { viewer: DashboardBase['viewer']; guests: GuestProfile[] };

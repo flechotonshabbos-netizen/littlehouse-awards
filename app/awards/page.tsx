@@ -1,6 +1,7 @@
 import { CalendarDays, Clock3, Sparkle, Trophy } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { HighlightVote, ThemeVote } from '@/components/ballots';
+import { AwardsTutorial } from '@/components/awards-tutorial';
 import { Countdown } from '@/components/countdown';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { ThemeComposer } from '@/components/theme-composer';
@@ -133,7 +134,10 @@ export default async function AwardsPage() {
   const sessionHash = await getSessionHash();
   if (!sessionHash) redirect('/');
 
-  const dashboard = await callAwards('awards_dashboard', { p_session_hash: sessionHash });
+  const [dashboard, tutorialSeen] = await Promise.all([
+    callAwards('awards_dashboard', { p_session_hash: sessionHash }),
+    callAwards('awards_tutorial_seen', { p_session_hash: sessionHash }),
+  ]);
   if (!dashboard) redirect('/');
 
   return (
@@ -143,6 +147,7 @@ export default async function AwardsPage() {
         {dashboard.phase === 'revealed' ? <ResultsView dashboard={dashboard} /> : <BallotView dashboard={dashboard} />}
       </main>
       <SiteFooter revealAt={dashboard.revealAt} />
+      <AwardsTutorial key={dashboard.viewer.id} viewerId={dashboard.viewer.id} seen={Boolean(tutorialSeen)} phase={dashboard.phase} />
     </div>
   );
 }

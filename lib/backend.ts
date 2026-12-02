@@ -3,7 +3,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
-import type { Dashboard, OrganizerAccess, PublicSchedule } from '@/lib/types';
+import type { Dashboard, GuestList, OrganizerAccess, PublicSchedule } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
 export const sessionLifetime = 7 * 24 * 60 * 60;
@@ -15,6 +15,21 @@ type Rpc = {
   };
   awards_sign_out: { args: { p_session_hash: string }; result: null };
   awards_dashboard: { args: { p_session_hash: string }; result: Dashboard | null };
+  awards_guest_list: {
+    args: { p_session_hash: string; p_admin: boolean; p_unlock_hash: string | null };
+    result: GuestList | null;
+  };
+  awards_avatar_visible: { args: { p_session_hash: string; p_photo_id: string }; result: boolean };
+  awards_set_avatar: {
+    args: { p_session_hash: string; p_target: string | null; p_unlock_hash: string | null; p_photo_id: string | null };
+    result: { status: 'ok'; previousPhotoId: string | null } | { status: 'unauthorized' | 'claimed' | 'missing' };
+  };
+  awards_set_photo_like: {
+    args: { p_session_hash: string; p_photo_id: string; p_liked: boolean };
+    result: 'ok' | 'unauthorized' | 'invalid' | 'stale';
+  };
+  awards_tutorial_seen: { args: { p_session_hash: string }; result: boolean | null };
+  awards_mark_tutorial_seen: { args: { p_session_hash: string }; result: boolean };
   awards_public_schedule: { args: Record<never, never>; result: PublicSchedule };
   awards_unlock_organizer: {
     args: { p_session_hash: string; p_unlock_hash: string };
@@ -65,20 +80,22 @@ type Database = {
 
 let supabase: ReturnType<typeof createClient<Database>> | undefined;
 
-export async function callAwards<Name extends keyof Rpc>(
-  name: Name,
-  args: Rpc[Name]['args'],
-): Promise<Rpc[Name]['result']> {
+export function getAwardsClient() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error('Configuração do Supabase incompleta.');
 
-  supabase ??= createClient<Database>(url, key, {
+  return supabase ??= createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },
   });
+}
 
-  const { data, error } = await supabase.rpc<Name, Rpc[Name]['args']>(name, args);
+export async function callAwards<Name extends keyof Rpc>(
+  name: Name,
+  args: Rpc[Name]['args'],
+): Promise<Rpc[Name]['result']> {
+  const { data, error } = await getAwardsClient().rpc<Name, Rpc[Name]['args']>(name, args);
 
   if (error) {
     console.error('Falha na operação do Awards', name, error.code);

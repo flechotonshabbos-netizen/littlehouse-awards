@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { OrganizerScheduleForm, OrganizerUnlockForm } from '@/components/organizer-forms';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
+import { organizerPhotosPath } from '@/lib/guest-photos';
 import { getOrganizerUnlockHash } from '@/lib/organizer';
 import { toScheduleInput } from '@/lib/schedule';
 
@@ -37,14 +38,17 @@ export default async function OrganizerPage() {
             ? 'Os horários são de Fortaleza. A data da cerimônia só aparece para os convidados depois da revelação.'
             : 'Digite sua senha de administrador para liberar o painel por 15 minutos.'}</p>
           {unlocked ? (
-            <OrganizerScheduleForm
-              ceremonyDate={access.ceremonyDate}
-              closeAt={toScheduleInput(access.closeAt)}
-              revealAt={toScheduleInput(access.revealAt)}
-              closeFixed={now >= Date.parse(access.closeAt)}
-              revealFixed={now >= Date.parse(access.revealAt)}
-              refreshAfterMs={refreshAfterMs}
-            />
+            <>
+              <OrganizerScheduleForm
+                ceremonyDate={access.ceremonyDate}
+                closeAt={toScheduleInput(access.closeAt)}
+                revealAt={toScheduleInput(access.revealAt)}
+                closeFixed={now >= Date.parse(access.closeAt)}
+                revealFixed={now >= Date.parse(access.revealAt)}
+                refreshAfterMs={refreshAfterMs}
+              />
+              <Link href={organizerPhotosPath} className="button button-outline admin-photos-link">Fotos iniciais</Link>
+            </>
           ) : <OrganizerUnlockForm />}
         </section>
       </main>

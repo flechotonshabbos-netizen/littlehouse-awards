@@ -43,7 +43,7 @@ export function ThemeComposer({ participants }: { participants: string[] }) {
 
   return (
     <>
-      <button className="button button-gold" type="button" onClick={() => dialog.current?.showModal()}>
+      <button id="tutorial-new-theme" className="button button-gold" type="button" onClick={() => dialog.current?.showModal()}>
         <Plus size={18} aria-hidden="true" /> Novo tema
       </button>
       <span className="sr-only" role="status">{state.ok ? 'Tema publicado.' : ''}</span>
