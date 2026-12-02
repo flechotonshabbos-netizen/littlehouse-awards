@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import { castHighlightVote, castVote } from '@/app/actions';
 import { OptionLabel } from '@/components/option-label';
+import { GuestAvatar } from '@/components/guest-avatar';
 import type { ActionState, Theme } from '@/lib/types';
 
 const initial: ActionState = {};
@@ -14,7 +15,7 @@ export function ThemeVoteForm({ id, title, options }: Pick<Theme, 'id' | 'title'
   return (
     <form action={action}>
       <input type="hidden" name="theme" value={id} />
-      <fieldset className="vote-options" disabled={pending || state.ok}>
+      <fieldset className="vote-options theme-vote-options" disabled={pending || state.ok}>
         <legend className="sr-only">Vote em {title}</legend>
         {options.map((option) => (
           <label className="vote-option" key={option.id}>
@@ -26,6 +27,7 @@ export function ThemeVoteForm({ id, title, options }: Pick<Theme, 'id' | 'title'
               onChange={() => setChoice(option.id)}
               required
             />
+            {option.nomineeId !== null && <GuestAvatar name={option.label} photoId={option.photoId} compact />}
             <span><OptionLabel option={option} /></span>
           </label>
         ))}

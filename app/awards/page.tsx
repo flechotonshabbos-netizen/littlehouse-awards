@@ -1,8 +1,9 @@
 import { CalendarDays, Clock3, Sparkle, Trophy } from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { HighlightVote, ThemeVote } from '@/components/ballots';
+import { HighlightVote, ThemeAuthor, ThemeVote } from '@/components/ballots';
 import { AwardsTutorial } from '@/components/awards-tutorial';
 import { Countdown } from '@/components/countdown';
+import { GuestAvatar } from '@/components/guest-avatar';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { ThemeComposer } from '@/components/theme-composer';
 import { callAwards, getSessionHash } from '@/lib/backend';
@@ -109,12 +110,14 @@ function ResultsView({ dashboard }: { dashboard: Results }) {
                 )}
                 <h3>{theme.title}</h3>
                 {theme.description && <p className="theme-description">{theme.description}</p>}
-                <p className="byline">Criado por {theme.author}</p>
+                <ThemeAuthor name={theme.author} photoId={theme.authorPhotoId} />
                 {theme.winners.length ? (
                   <ul className="winners" aria-label={theme.winners.length > 1 ? 'Vencedores empatados' : 'Vencedor'}>
                     {theme.winners.map((winner) => (
                       <li key={winner.id}>
-                        <Trophy size={17} aria-hidden="true" />
+                        {winner.nomineeId !== null
+                          ? <GuestAvatar name={winner.label} photoId={winner.photoId} compact />
+                          : <Trophy size={17} aria-hidden="true" />}
                         <strong><OptionLabel option={winner} /></strong>
                         <span>{winner.votes} {winner.votes === 1 ? 'voto' : 'votos'}</span>
                       </li>

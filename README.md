@@ -2,7 +2,7 @@
 
 Premiação privada para os 17 convidados do Little House. Cada pessoa entra com a senha do convite, pode publicar vários temas e tem um voto por tema, além de um voto separado para **Tema Mais Relevante**.
 
-Quem cria um tema pode incluir uma descrição opcional de até 500 caracteres, selecionar de 0 a 17 indicados e completar a votação com opções de texto livre. Cada tema precisa ter de 2 a 20 opções no total.
+Quem cria um tema pode incluir uma descrição opcional de até 500 caracteres e completar a votação com opções de texto livre. Todos os convidados começam selecionados. O autor pode desmarcar nomes individualmente ou limpar a seleção. Cada tema precisa ter de 2 a 20 opções no total.
 
 O horário inicial de encerramento é **19 de dezembro de 2026, às 10h**, e o da revelação é **11h** no mesmo dia, no horário de Fortaleza. A data inicial da cerimônia é **19 de dezembro de 2026**. O site carrega essas datas do Supabase.
 

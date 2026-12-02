@@ -1,4 +1,10 @@
-export type Option = { id: string; label: string; freeNameCollision: boolean };
+export type Option = {
+  id: string;
+  label: string;
+  freeNameCollision: boolean;
+  nomineeId: string | null;
+  photoId: string | null;
+};
 export type Nominee = { id: string; name: string };
 
 export type Theme = {
@@ -6,6 +12,7 @@ export type Theme = {
   title: string;
   description: string | null;
   author: string;
+  authorPhotoId: string | null;
   options: Option[];
   selectedOptionId: string | null;
 };
@@ -35,6 +42,7 @@ export type ThemeResult = {
   title: string;
   description: string | null;
   author: string;
+  authorPhotoId: string | null;
   winners: (Option & { votes: number })[];
   totalVotes: number;
   highlightVotes: number;

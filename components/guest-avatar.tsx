@@ -1,11 +1,12 @@
 import { guestPhotoPath } from '@/lib/guest-photos';
 
-export function GuestAvatar({ name, photoId }: { name: string; photoId: string | null }) {
+export function GuestAvatar({ name, photoId, compact = false }: { name: string; photoId: string | null; compact?: boolean }) {
   const initials = name.trim().split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase();
+  const size = compact ? 32 : 80;
   return (
-    <div className="guest-avatar" aria-hidden="true">
+    <span className={'guest-avatar' + (compact ? ' guest-avatar-compact' : '')} aria-hidden="true">
       <span>{initials}</span>
-      {photoId && <img src={guestPhotoPath + '/' + photoId} alt="" width={80} height={80} loading="lazy" />}
-    </div>
+      {photoId && <img src={guestPhotoPath + '/' + photoId} alt="" width={size} height={size} loading="lazy" />}
+    </span>
   );
 }

@@ -1,7 +1,7 @@
 import { LockKeyhole, LogOut, Sparkle } from 'lucide-react';
 import Link from 'next/link';
 import { signOut } from '@/app/actions';
-import { guestsPath } from '@/lib/guest-photos';
+import { AwardsNav } from '@/components/awards-nav';
 import { organizerPath } from '@/lib/organizer';
 import { formatScheduleTime } from '@/lib/schedule';
 
@@ -16,11 +16,7 @@ export function SiteHeader({ viewer, isOrganizer = false }: { viewer?: string; i
 
         {viewer ? (
           <div className="viewer-actions">
-            <nav className="viewer-nav" aria-label="Menu da premiação">
-              <Link id="tutorial-guests" href={guestsPath} prefetch={false}>Convidados</Link>
-              <Link href="/awards?tutorial=1" prefetch={false}>Ver tutorial</Link>
-              {isOrganizer && <Link href={organizerPath} prefetch={false}>Organização</Link>}
-            </nav>
+            <AwardsNav organizerHref={isOrganizer ? organizerPath : undefined} />
             <form action={signOut} className="viewer-menu">
               <span title={viewer}>{viewer}</span>
               <button className="icon-button" type="submit" title="Sair" aria-label="Sair">
