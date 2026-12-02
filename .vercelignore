@@ -1,0 +1,8 @@
+.agents/
+.aws/
+.codex/
+.env*
+.private/
+*.tsbuildinfo
+supabase/.branches/
+supabase/.temp/

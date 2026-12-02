@@ -1,0 +1,32 @@
+import { Sparkle } from 'lucide-react';
+import { redirect } from 'next/navigation';
+import { SignInForm } from '@/components/sign-in-form';
+import { SiteFooter, SiteHeader } from '@/components/site-shell';
+import { callAwards, getSessionHash } from '@/lib/backend';
+
+export default async function LoginPage() {
+  const sessionHash = await getSessionHash();
+  if (sessionHash) {
+    const dashboard = await callAwards('awards_dashboard', { p_session_hash: sessionHash }).catch(() => null);
+    if (dashboard) redirect('/awards');
+  }
+
+  return (
+    <div className="site-page">
+      <SiteHeader />
+      <main className="entry-frame" aria-labelledby="entry-title">
+        <div className="entry-art" aria-hidden="true" />
+        <div className="corner corner-top" aria-hidden="true" />
+        <div className="corner corner-bottom" aria-hidden="true" />
+        <div className="entry-copy entrance">
+          <p className="eyebrow entry-eyebrow"><span aria-hidden="true" /> Edição 2026</p>
+          <h1 id="entry-title">Little House <em>Awards.</em></h1>
+          <div className="entry-divider" aria-hidden="true"><Sparkle size={14} strokeWidth={1.5} /></div>
+          <p className="entry-intro">Uma premiação entre amigos. Entre com a senha do seu convite para participar.</p>
+          <SignInForm />
+        </div>
+      </main>
+      <SiteFooter />
+    </div>
+  );
+}

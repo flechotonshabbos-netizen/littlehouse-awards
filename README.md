@@ -1,0 +1,59 @@
+# Little House Awards 2026
+
+Premiação privada para os 17 convidados do Little House. Cada pessoa entra com a senha do convite, pode publicar vários temas e tem um voto por tema, além de um voto separado para **Tema Mais Relevante**.
+
+Em **19 de dezembro de 2026**, no horário de Fortaleza, a criação de temas e as duas votações encerram às **10h**. A data da cerimônia, o ranking por temas vencidos e os vencedores por tema aparecem às **11h**.
+
+## Configuração do Supabase
+
+1. Crie um projeto exclusivo em [supabase.com/dashboard](https://supabase.com/dashboard). Em **Connect**, copie a URL do projeto e, em **Settings → API Keys**, obtenha a chave secreta de servidor. A chave `service_role` do Supabase local também funciona.
+2. No terminal, instale as dependências com Node.js 24 e pnpm 10. Autentique a CLI do Supabase, informe o identificador público do seu projeto e aplique a migração.
+
+   ```bash
+   pnpm install --frozen-lockfile
+   pnpm dlx supabase login
+   pnpm dlx supabase link --project-ref SEU_PROJECT_REF
+   pnpm dlx supabase db push
+   ```
+
+3. Copie `.env.example` para `.env.local` e preencha as quatro variáveis.
+
+   - `SUPABASE_URL` recebe a URL do projeto.
+   - `SUPABASE_SECRET_KEY` recebe a chave secreta do servidor.
+   - `AWARDS_PEPPER` recebe um valor gerado por `openssl rand -hex 32`. Guarde o valor original para manter as senhas válidas.
+   - `CEREMONY_DATE` recebe a data a ser revelada, no formato `AAAA-MM-DD`.
+
+4. Rode `pnpm invites` uma vez. As 17 senhas ficam em `.private/convites.json`. O comando pode ser repetido com o mesmo arquivo e a mesma configuração. Guarde uma cópia privada e compartilhe cada senha apenas com o convidado correspondente.
+5. Rode `pnpm dev` e acesse [http://localhost:3000](http://localhost:3000). Use um projeto de teste ou o Supabase local para simular votos sem afetar a votação real. Se alternar de projeto, use outro checkout ou guarde o arquivo privado de cada ambiente separadamente.
+
+## MCP do Supabase no Codex
+
+Use o mesmo `project_ref` do passo 2.
+
+```bash
+pnpm mcp:supabase SEU_PROJECT_REF
+codex mcp list
+```
+
+Autorize o projeto no navegador. Se o fluxo OAuth ainda estiver pendente, rode `codex mcp login supabase` e reabra a sessão do Codex. O comando registra o MCP em modo de leitura e limita o acesso ao projeto informado. A CLI do Supabase aplica as migrações. [MCP do Supabase](https://supabase.com/docs/guides/ai-tools/mcp) · [MCP no Codex](https://developers.openai.com/codex/mcp)
+
+## Publicação na Vercel
+
+1. Na pasta do projeto, rode `pnpm dlx vercel link`. Faça login no navegador e vincule a pasta a um projeto Vercel com o preset **Next.js** e **Node.js 24**.
+2. Em **Settings → Environment Variables**, cadastre as quatro variáveis de `.env.local` para **Production**, com os mesmos valores usados ao gerar os convites. Para o limite de tentativas por IP, mantenha a exposição automática das variáveis de sistema da Vercel habilitada.
+3. Rode `pnpm dlx vercel --prod`. Verifique o endereço de produção em uma janela anônima, usando uma senha de teste ou sua própria senha, e compartilhe o link de produção com os convidados.
+
+A página de entrada está disponível no link de produção. A senha individual libera o conteúdo da premiação. [Deploy Next.js na Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Variáveis na Vercel](https://vercel.com/docs/environment-variables)
+
+## Verificação local
+
+Use `pnpm typecheck` e `pnpm build`. Para subir um banco Supabase local com Docker, use `pnpm dlx supabase start`. A CLI aplica a migração ao iniciar um banco novo. Use `pnpm dlx supabase status` para consultar a URL e a chave do ambiente local.
+
+<details>
+<summary>Arte do troféu</summary>
+
+O arquivo `public/trofeu.webp` foi gerado com o ImageGen integrado. O prompt usado foi o seguinte.
+
+> Use case: product-mockup. Asset type: full-bleed background for the desktop entry page of a private awards ceremony. Wide landscape 3:2 composition. Premium cinematic studio photograph of one original tall slender cast-gold trophy, its sculpture is an elegant twist of metal curving up into a simple recognizable four-point star, sheer sculptural silhouettes on a small dark polished pedestal. Place the entire trophy in the RIGHT third of the image, with the star tip roughly 17 percent from the top and visible full pedestal around 81 percent from top. A softly lit black stage with dusty warm gold spotlight and subtle film grain around the trophy only, subtle reflections close to the pedestal, naturally fades to near-black. Entire LEFT HALF a deep warm charcoal black smooth shadow with very little detail to hold text later. Premium independent awards gala, sophisticated art direction, true photo-real detailed metal, black and antique champagne gold only, strong chiaroscuro. No people, text, letters, logos, typography, extra objects, or watermarks.
+
+</details>
