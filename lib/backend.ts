@@ -15,6 +15,10 @@ type Rpc = {
   };
   awards_sign_out: { args: { p_session_hash: string }; result: null };
   awards_dashboard: { args: { p_session_hash: string }; result: Dashboard | null };
+  awards_set_display_name: {
+    args: { p_session_hash: string; p_name: string };
+    result: 'ok' | 'unauthorized' | 'invalid' | 'duplicate';
+  };
   awards_guest_list: {
     args: { p_session_hash: string; p_admin: boolean; p_unlock_hash: string | null };
     result: GuestList | null;
@@ -49,13 +53,13 @@ type Rpc = {
     };
     result: 'ok' | 'unauthorized' | 'invalid' | 'fixed' | 'past' | 'order';
   };
-  awards_create_theme: {
+  awards_create_theme_by_ids: {
     args: {
       p_session_hash: string;
       p_title: string;
       p_description: string | null;
       p_nominee_count: number;
-      p_nominees: string[];
+      p_nominee_ids: string[];
       p_free_options: string[];
     };
     result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'nominees' | 'guest_option';

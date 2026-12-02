@@ -110,7 +110,7 @@ export async function createTheme(_: ActionState, formData: FormData): Promise<A
 
   const nomineeError = 'Selecione a quantidade indicada de convidados diferentes da lista.';
   if (!/^(?:[0-9]|1[0-7])$/.test(count) || nominees.length !== Number(count)
-    || nominees.some((name) => !name) || new Set(nominees).size !== nominees.length) {
+    || nominees.some((id) => !uuid.test(id)) || new Set(nominees.map((id) => id.toLowerCase())).size !== nominees.length) {
     return { error: nomineeError };
   }
   if (total < 2 || total > 20 || freeOptions.some((option) => !option || option.length > 80)
@@ -119,12 +119,12 @@ export async function createTheme(_: ActionState, formData: FormData): Promise<A
   }
 
   return mutate(
-    (p_session_hash) => callAwards('awards_create_theme', {
+    (p_session_hash) => callAwards('awards_create_theme_by_ids', {
       p_session_hash,
       p_title: title,
       p_description: description || null,
       p_nominee_count: Number(count),
-      p_nominees: nominees,
+      p_nominee_ids: nominees,
       p_free_options: freeOptions,
     }),
     'Confira o título e as opções do tema.',

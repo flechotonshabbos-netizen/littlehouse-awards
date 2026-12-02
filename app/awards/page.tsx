@@ -8,6 +8,7 @@ import { ThemeComposer } from '@/components/theme-composer';
 import { callAwards, getSessionHash } from '@/lib/backend';
 import { formatCeremonyDate, formatScheduleTime } from '@/lib/schedule';
 import type { Ballot, Results } from '@/lib/types';
+import { OptionLabel } from '@/components/option-label';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +36,7 @@ function BallotView({ dashboard }: { dashboard: Ballot }) {
             <h2 id="themes-title">Temas da premiação</h2>
             <p className="muted">{open ? 'Escolha uma opção por tema.' : 'Confira os votos que você registrou.'}</p>
           </div>
-          {open && <ThemeComposer participants={dashboard.participants} />}
+          {open && <ThemeComposer participants={dashboard.nominees} />}
         </div>
         {dashboard.themes.length ? (
           <div className="theme-grid">
@@ -82,7 +83,7 @@ function ResultsView({ dashboard }: { dashboard: Results }) {
         {dashboard.ranking.length ? (
           <ol className="ranking">
             {dashboard.ranking.map((person) => (
-              <li key={person.name}>
+              <li key={person.id}>
                 <span className="rank-position" aria-label={person.position + 'º lugar'}>{person.position}º</span>
                 <strong>{person.name}</strong>
                 <span>{person.wins} {person.wins === 1 ? 'tema vencido' : 'temas vencidos'}</span>
@@ -112,9 +113,9 @@ function ResultsView({ dashboard }: { dashboard: Results }) {
                 {theme.winners.length ? (
                   <ul className="winners" aria-label={theme.winners.length > 1 ? 'Vencedores empatados' : 'Vencedor'}>
                     {theme.winners.map((winner) => (
-                      <li key={winner.label}>
+                      <li key={winner.id}>
                         <Trophy size={17} aria-hidden="true" />
-                        <strong>{winner.label}</strong>
+                        <strong><OptionLabel option={winner} /></strong>
                         <span>{winner.votes} {winner.votes === 1 ? 'voto' : 'votos'}</span>
                       </li>
                     ))}

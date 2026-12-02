@@ -2,6 +2,7 @@ import { Users } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { GuestAvatar } from '@/components/guest-avatar';
+import { GuestNameEditor } from '@/components/guest-name-editor';
 import { GuestPhotoEditor, GuestPhotoLike } from '@/components/guest-photo-controls';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
@@ -24,7 +25,7 @@ export default async function GuestsPage() {
           <Link href="/awards" className="button button-quiet">Voltar para a premiação</Link>
           <p className="eyebrow"><Users size={17} aria-hidden="true" /> Little House Awards</p>
           <h1>Convidados</h1>
-          <p className="muted">Escolha sua foto de perfil e curta as fotos dos seus amigos.</p>
+          <p className="muted">Edite seu perfil e curta as fotos dos seus amigos.</p>
         </header>
         <div className="guest-grid">
           {directory.guests.map((guest) => {
@@ -40,7 +41,10 @@ export default async function GuestsPage() {
                   </div>
                 </div>
                 {own ? (
-                  <GuestPhotoEditor hasPhoto={Boolean(guest.photoId)} />
+                  <div className="profile-controls">
+                    <GuestNameEditor currentName={guest.name} />
+                    <GuestPhotoEditor hasPhoto={Boolean(guest.photoId)} />
+                  </div>
                 ) : guest.photoId ? (
                   <GuestPhotoLike name={guest.name} photoId={guest.photoId} liked={guest.liked} count={guest.likeCount} />
                 ) : null}

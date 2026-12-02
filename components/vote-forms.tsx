@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { castHighlightVote, castVote } from '@/app/actions';
+import { OptionLabel } from '@/components/option-label';
 import type { ActionState, Theme } from '@/lib/types';
 
 const initial: ActionState = {};
@@ -25,7 +26,7 @@ export function ThemeVoteForm({ id, title, options }: Pick<Theme, 'id' | 'title'
               onChange={() => setChoice(option.id)}
               required
             />
-            <span>{option.label}</span>
+            <span><OptionLabel option={option} /></span>
           </label>
         ))}
       </fieldset>

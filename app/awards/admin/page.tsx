@@ -28,7 +28,7 @@ export default async function OrganizerPage() {
 
   return (
     <div className="site-page">
-      <SiteHeader viewer="Robert" isOrganizer />
+      <SiteHeader viewer={access.name} isOrganizer />
       <main className="dashboard">
         <section className="theme-card admin-panel entrance" aria-labelledby="organization-title">
           <Link href="/awards" className="button button-quiet">Voltar para a votação</Link>

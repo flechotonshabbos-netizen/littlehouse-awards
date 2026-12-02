@@ -22,7 +22,7 @@ export function SiteHeader({ viewer, isOrganizer = false }: { viewer?: string; i
               {isOrganizer && <Link href={organizerPath} prefetch={false}>Organização</Link>}
             </nav>
             <form action={signOut} className="viewer-menu">
-              <span>{viewer}</span>
+              <span title={viewer}>{viewer}</span>
               <button className="icon-button" type="submit" title="Sair" aria-label="Sair">
                 <LogOut size={17} aria-hidden="true" />
               </button>

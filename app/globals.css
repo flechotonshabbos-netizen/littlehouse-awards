@@ -87,7 +87,14 @@ svg { flex-shrink: 0; }
 
 .access-label svg, .site-footer svg { color: var(--gold); }
 .viewer-menu { gap: .85rem; }
-.viewer-menu span { color: var(--text); font-weight: 560; }
+.viewer-menu span {
+  max-width: clamp(5.5rem, 19vw, 13rem);
+  overflow: hidden;
+  color: var(--text);
+  font-weight: 560;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .viewer-actions, .viewer-nav { display: flex; align-items: center; gap: clamp(.75rem, 2vw, 1.5rem); }
 .viewer-nav { color: var(--gold-bright); font-size: .875rem; }
 .viewer-nav a:hover { text-decoration: underline; }
@@ -355,7 +362,7 @@ svg { flex-shrink: 0; }
   gap: .6rem;
   margin-top: .9rem;
 }
-.highlight-form select, .composer input:not([type='checkbox']), .composer select, .composer textarea, .admin-form input {
+.highlight-form select, .composer input:not([type='checkbox']), .composer select, .composer textarea, .admin-form input, .profile-name-form input {
   min-height: 2.8rem;
   max-width: 100%;
   color: var(--text);
@@ -439,6 +446,12 @@ svg { flex-shrink: 0; }
 .avatar-form input[type='file'] { width: 100%; min-width: 0; color: var(--muted); }
 .avatar-form-buttons { display: flex; flex-wrap: wrap; gap: .35rem; }
 .avatar-success { color: var(--gold-bright); font-size: .9rem; }
+.profile-controls { display: flex; gap: .55rem; flex-wrap: wrap; align-items: start; }
+.profile-name-form { display: grid; gap: .5rem; margin-top: .65rem; }
+.profile-name-form label { font-size: .875rem; }
+.profile-name-form input { width: 100%; min-width: 0; padding: .55rem .7rem; }
+.profile-name-form button { justify-self: start; }
+.option-label-note { color: var(--muted); font-size: .85em; font-weight: 400; }
 
 .awards-tour {
   position: fixed;

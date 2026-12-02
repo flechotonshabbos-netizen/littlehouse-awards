@@ -1,5 +1,6 @@
 import { Check, Star } from 'lucide-react';
 import { HighlightVoteForm, ThemeVoteForm } from '@/components/vote-forms';
+import { OptionLabel } from '@/components/option-label';
 import type { Theme } from '@/lib/types';
 
 export function ThemeVote({ theme, open }: { theme: Theme; open: boolean }) {
@@ -11,7 +12,7 @@ export function ThemeVote({ theme, open }: { theme: Theme; open: boolean }) {
       {theme.description && <p className="theme-description">{theme.description}</p>}
       <p className="byline">Criado por {theme.author}</p>
       {voted ? (
-        <p className="receipt" role="status"><Check size={17} aria-hidden="true" /> Seu voto foi em <strong>{voted.label}</strong></p>
+        <p className="receipt" role="status"><Check size={17} aria-hidden="true" /> Seu voto foi em <strong><OptionLabel option={voted} /></strong></p>
       ) : open ? (
         <ThemeVoteForm id={theme.id} title={theme.title} options={theme.options} />
       ) : (

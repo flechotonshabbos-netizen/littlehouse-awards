@@ -3,12 +3,12 @@
 import { Plus, X } from 'lucide-react';
 import { useActionState, useRef, useState } from 'react';
 import { createTheme } from '@/app/actions';
-import type { ActionState } from '@/lib/types';
+import type { ActionState, Nominee } from '@/lib/types';
 
 const initial: ActionState = {};
 const initialNomineeCount = 2;
 
-export function ThemeComposer({ participants }: { participants: string[] }) {
+export function ThemeComposer({ participants }: { participants: Nominee[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const nextOption = useRef(0);
   const [title, setTitle] = useState('');
@@ -37,8 +37,8 @@ export function ThemeComposer({ participants }: { participants: string[] }) {
     setOptions([...options, { key, value: '' }]);
   }
 
-  function toggleNominee(name: string, checked: boolean) {
-    setNominees((current) => checked ? [...current, name] : current.filter((nominee) => nominee !== name));
+  function toggleNominee(id: string, checked: boolean) {
+    setNominees((current) => checked ? [...current, id] : current.filter((nominee) => nominee !== id));
   }
 
   return (
@@ -99,17 +99,17 @@ export function ThemeComposer({ participants }: { participants: string[] }) {
                 {remaining < 0 && ' · Remova ' + Math.abs(remaining)}
               </p>
               <div className="nominee-grid">
-                {participants.map((name) => {
-                  const checked = nominees.includes(name);
+                {participants.map(({ id, name }) => {
+                  const checked = nominees.includes(id);
                   return (
-                    <label className="vote-option" key={name}>
+                    <label className="vote-option" key={id}>
                       <input
                         type="checkbox"
                         name="nominee"
-                        value={name}
+                        value={id}
                         checked={checked}
                         disabled={!checked && remaining <= 0}
-                        onChange={(event) => toggleNominee(name, event.target.checked)}
+                        onChange={(event) => toggleNominee(id, event.target.checked)}
                       />
                       <span>{name}</span>
                     </label>

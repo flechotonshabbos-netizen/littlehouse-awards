@@ -1,4 +1,5 @@
-export type Option = { id: string; label: string };
+export type Option = { id: string; label: string; freeNameCollision: boolean };
+export type Nominee = { id: string; name: string };
 
 export type Theme = {
   id: string;
@@ -20,12 +21,12 @@ type DashboardBase = PublicSchedule & {
 };
 
 export type OrganizerSchedule = PublicSchedule & { now: string; expiresAt: string; ceremonyDate: string };
-export type OrganizerAccess = { status: 'locked' } | (OrganizerSchedule & { status: 'unlocked' });
+export type OrganizerAccess = { name: string } & ({ status: 'locked' } | (OrganizerSchedule & { status: 'unlocked' }));
 
 export type Ballot = DashboardBase & {
   phase: 'open' | 'waiting';
   themes: Theme[];
-  participants: string[];
+  nominees: Nominee[];
   highlightThemeId: string | null;
 };
 
@@ -34,7 +35,7 @@ export type ThemeResult = {
   title: string;
   description: string | null;
   author: string;
-  winners: { label: string; votes: number }[];
+  winners: (Option & { votes: number })[];
   totalVotes: number;
   highlightVotes: number;
   highlightPosition: number | null;
@@ -43,7 +44,7 @@ export type ThemeResult = {
 export type Results = DashboardBase & {
   phase: 'revealed';
   ceremonyDate: string;
-  ranking: { name: string; wins: number; position: number }[];
+  ranking: { id: string; name: string; wins: number; position: number }[];
   results: ThemeResult[];
 };
 

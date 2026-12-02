@@ -32,7 +32,7 @@ O horário inicial de encerramento é **19 de dezembro de 2026, às 10h**, e o d
 
 Entre com o convite do Robert e abra **Organização**. A senha de administrador libera o painel por 15 minutos. Salve os três campos no horário de Fortaleza. Prazos já cumpridos ficam fixos, e a data da cerimônia pode ser corrigida depois da revelação. As alterações são gravadas no Supabase e entram em vigor sem novo deploy.
 
-Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que ele escolha a própria foto ou passe a usar as iniciais. A página **Convidados** oferece a edição do próprio perfil e curtidas por imagem. O tutorial aparece uma vez por conta e pode ser reaberto com **Ver tutorial**.
+Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que ele escolha a própria foto ou passe a usar as iniciais. Na página **Convidados**, cada pessoa pode alterar o próprio nome de exibição e a própria foto. Os temas e resultados exibem o nome atualizado, e as senhas dos convites continuam valendo. O tutorial aparece uma vez por conta e pode ser reaberto com **Ver tutorial**.
 
 Para um ambiente Supabase novo, crie no Storage o bucket privado `awards-avatars`, limitado a `image/webp` e 1 MB por objeto. A aplicação aceita JPG, PNG e WebP de até 3 MB e grava a versão quadrada em WebP pelo servidor.
 
