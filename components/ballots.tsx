@@ -1,9 +1,12 @@
 import { ThemeChoice, ThemeRelevance } from '@/components/vote-forms';
 import { GuestAvatar } from '@/components/guest-avatar';
 import { Reveal } from '@/components/site-motion';
-import type { Theme } from '@/lib/types';
+import { DeleteOwnTheme, ThemeComposer } from '@/components/theme-composer';
+import type { Nominee, Theme } from '@/lib/types';
 
-export function ThemeVote({ theme, open, order }: { theme: Theme; open: boolean; order: number }) {
+export function ThemeVote({ theme, open, order, participants }: {
+  theme: Theme; open: boolean; order: number; participants: Nominee[];
+}) {
   const voted = theme.options.find((option) => option.id === theme.selectedOptionId);
   const showNominees = !open || Boolean(voted);
   const nominees = showNominees ? theme.options.filter((option) => option.nomineeId !== null) : [];
@@ -25,6 +28,12 @@ export function ThemeVote({ theme, open, order }: { theme: Theme; open: boolean;
             </li>
           ))}
         </ul>
+      )}
+      {open && theme.editOptions !== undefined && (
+        <div className="own-theme-actions">
+          <ThemeComposer participants={participants} theme={theme} />
+          <DeleteOwnTheme theme={theme} />
+        </div>
       )}
     </Reveal>
   );

@@ -77,6 +77,22 @@ type Rpc = {
     };
     result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'nominees' | 'guest_option';
   };
+  awards_update_own_theme: {
+    args: {
+      p_session_hash: string;
+      p_theme: string;
+      p_title: string;
+      p_description: string | null;
+      p_nominee_count: number | null;
+      p_nominee_ids: string[] | null;
+      p_free_options: string[] | null;
+    };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'nominees' | 'guest_option' | 'not_found' | 'options_locked';
+  };
+  awards_delete_own_theme: {
+    args: { p_session_hash: string; p_theme: string };
+    result: 'ok' | 'unauthorized' | 'closed' | 'not_found';
+  };
   awards_vote: {
     args: { p_session_hash: string; p_theme: string; p_option: string };
     result: 'ok' | 'invalid' | 'unauthorized' | 'closed';

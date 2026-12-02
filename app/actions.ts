@@ -97,41 +97,72 @@ async function mutate(
   return { error: errors[result] ?? invalid };
 }
 
-export async function createTheme(_: ActionState, formData: FormData): Promise<ActionState> {
+async function saveTheme(formData: FormData, theme?: string): Promise<ActionState> {
   const title = readField(formData, 'title');
   const description = readField(formData, 'description');
-  const count = readField(formData, 'nomineeCount');
-  const nominees = readFields(formData, 'nominee');
-  const freeOptions = readFields(formData, 'option');
-  const total = nominees.length + freeOptions.length;
+  const withOptions = !theme || readField(formData, 'editOptions') === '1';
+  const fields = { p_title: title, p_description: description || null };
+  let options: { p_nominee_count: number; p_nominee_ids: string[]; p_free_options: string[] } | null = null;
 
   if (!title || title.length > 100) return { error: 'Informe um título de até 100 caracteres.' };
   if (description.length > 500) return { error: 'A descrição deve ter até 500 caracteres.' };
 
   const nomineeError = 'Selecione a quantidade indicada de convidados diferentes da lista.';
-  if (!/^(?:[0-9]|1[0-7])$/.test(count) || nominees.length !== Number(count)
-    || nominees.some((id) => !uuid.test(id)) || new Set(nominees.map((id) => id.toLowerCase())).size !== nominees.length) {
-    return { error: nomineeError };
-  }
-  if (total < 2 || total > 20 || freeOptions.some((option) => !option || option.length > 80)
-    || new Set(freeOptions.map((option) => option.toLowerCase())).size !== freeOptions.length) {
-    return { error: 'Informe de 2 a 20 opções diferentes, com até 80 caracteres por opção livre.' };
+  if (withOptions) {
+    const count = readField(formData, 'nomineeCount');
+    const nominees = readFields(formData, 'nominee');
+    const freeOptions = readFields(formData, 'option');
+    const total = nominees.length + freeOptions.length;
+    if (!/^(?:[0-9]|1[0-7])$/.test(count) || nominees.length !== Number(count)
+      || nominees.some((id) => !uuid.test(id)) || new Set(nominees.map((id) => id.toLowerCase())).size !== nominees.length) {
+      return { error: nomineeError };
+    }
+    if (total < 2 || total > 20 || freeOptions.some((option) => !option || option.length > 80)
+      || new Set(freeOptions.map((option) => option.toLowerCase())).size !== freeOptions.length) {
+      return { error: 'Informe de 2 a 20 opções diferentes, com até 80 caracteres por opção livre.' };
+    }
+    options = { p_nominee_count: Number(count), p_nominee_ids: nominees, p_free_options: freeOptions };
   }
 
+  const errors = {
+    nominees: nomineeError,
+    guest_option: 'Para indicar um convidado, selecione o nome na lista de indicados.',
+    not_found: 'Esse tema já não está disponível para edição.',
+    options_locked: 'O tema recebeu votos. Agora você pode salvar apenas o título e a descrição.',
+  };
   return mutate(
-    (p_session_hash) => callAwards('awards_create_theme_by_ids', {
-      p_session_hash,
-      p_title: title,
-      p_description: description || null,
-      p_nominee_count: Number(count),
-      p_nominee_ids: nominees,
-      p_free_options: freeOptions,
-    }),
+    (p_session_hash) => theme
+      ? callAwards('awards_update_own_theme', {
+        p_session_hash,
+        p_theme: theme,
+        ...fields,
+        ...(options ?? { p_nominee_count: null, p_nominee_ids: null, p_free_options: null }),
+      })
+      : callAwards('awards_create_theme_by_ids', { p_session_hash, ...fields, ...options! }),
     'Confira o título e as opções do tema.',
-    { nominees: nomineeError, guest_option: 'Para indicar um convidado, selecione o nome na lista de indicados.' },
+    errors,
   );
 }
 
+export async function createTheme(_: ActionState, formData: FormData): Promise<ActionState> {
+  return saveTheme(formData);
+}
+
+export async function updateOwnTheme(_: ActionState, formData: FormData): Promise<ActionState> {
+  const theme = readField(formData, 'theme');
+  if (!uuid.test(theme)) return { error: 'Tema inválido.' };
+  return saveTheme(formData, theme);
+}
+
+export async function deleteOwnTheme(_: ActionState, formData: FormData): Promise<ActionState> {
+  const theme = readField(formData, 'theme');
+  if (!uuid.test(theme)) return { error: 'Tema inválido.' };
+  return mutate(
+    (p_session_hash) => callAwards('awards_delete_own_theme', { p_session_hash, p_theme: theme }),
+    'Não foi possível excluir o tema.',
+    { not_found: 'Esse tema já não está disponível para exclusão.' },
+  );
+}
 export async function castVote(_: ActionState, formData: FormData): Promise<ActionState> {
   const theme = readField(formData, 'theme');
   const option = readField(formData, 'option');

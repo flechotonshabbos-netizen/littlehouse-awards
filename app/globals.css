@@ -446,6 +446,8 @@ svg { flex-shrink: 0; }
 .receipt strong { overflow-wrap: anywhere; }
 .theme-vote-receipt { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem .65rem; margin-top: .85rem; }
 .theme-vote-receipt .receipt { margin: 0; }
+.own-theme-actions { display: flex; align-items: start; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+.own-theme-actions > form { margin: 0; }
 .theme-nominees {
   display: flex;
   flex-wrap: wrap;

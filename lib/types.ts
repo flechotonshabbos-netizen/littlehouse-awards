@@ -16,6 +16,7 @@ export type Theme = {
   selectedOptionId: string | null;
   relevanceScore: number;
   myRelevanceVote: RelevanceVote;
+  editOptions?: boolean;
 };
 
 export type PublicSchedule = {

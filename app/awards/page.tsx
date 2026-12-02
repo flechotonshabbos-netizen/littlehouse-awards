@@ -45,7 +45,9 @@ function BallotView({ dashboard }: { dashboard: Ballot }) {
         </div>
         {dashboard.themes.length ? (
           <div className="theme-grid">
-            {dashboard.themes.map((theme, index) => <ThemeVote key={theme.id} theme={theme} open={open} order={index % 4} />)}
+            {dashboard.themes.map((theme, index) => (
+              <ThemeVote key={theme.id} theme={theme} open={open} order={index % 4} participants={dashboard.nominees} />
+            ))}
           </div>
         ) : (
           <div className="empty-state">
