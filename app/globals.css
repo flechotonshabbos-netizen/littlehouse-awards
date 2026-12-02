@@ -88,6 +88,8 @@ svg { flex-shrink: 0; }
 .access-label svg, .site-footer svg { color: var(--gold); }
 .viewer-menu { gap: .85rem; }
 .viewer-menu span { color: var(--text); font-weight: 560; }
+.organizer-link { color: var(--gold-bright); }
+.organizer-link:hover { text-decoration: underline; }
 
 .site-footer {
   min-height: 4.375rem;
@@ -96,7 +98,7 @@ svg { flex-shrink: 0; }
   font-size: .875rem;
 }
 
-.site-footer span:last-child { display: inline-flex; align-items: center; gap: .5rem; }
+.footer-reveal { display: inline-flex; align-items: center; gap: .5rem; text-align: right; }
 
 .entry-frame, .dashboard {
   width: calc(100% - 2 * var(--inset));
@@ -352,7 +354,7 @@ svg { flex-shrink: 0; }
   gap: .6rem;
   margin-top: .9rem;
 }
-.highlight-form select, .composer input:not([type='checkbox']), .composer select, .composer textarea {
+.highlight-form select, .composer input:not([type='checkbox']), .composer select, .composer textarea, .admin-form input {
   min-height: 2.8rem;
   max-width: 100%;
   color: var(--text);
@@ -395,6 +397,16 @@ svg { flex-shrink: 0; }
 .nominee-grid label:has(:disabled) { opacity: .55; cursor: default; }
 .composer .button-quiet { padding-left: 0; }
 .composer-submit { width: 100%; margin-top: .8rem; }
+
+.admin-panel { width: min(100%, 40rem); margin: 1.5rem auto; padding: clamp(1.2rem, 5vw, 2.25rem); }
+.admin-panel > .button-quiet { margin: -.65rem 0 .7rem -.85rem; }
+.admin-panel h1 { margin: .6rem 0; font: 600 clamp(2.8rem, 6vw, 4.25rem)/.95 var(--serif); }
+.admin-form { margin-top: 1.35rem; }
+.admin-form input { width: 100%; min-width: 0; padding: .55rem .7rem; }
+.admin-form input:disabled { opacity: .65; }
+.admin-form .feedback, .admin-success { margin-bottom: .8rem; }
+.admin-success { color: var(--gold-bright); }
+.field-note { font-size: .875rem; }
 
 .ceremony {
   display: inline-flex;
@@ -447,6 +459,8 @@ svg { flex-shrink: 0; }
   .wordmark-mark { width: 1.95rem; }
   .wordmark-mark svg { width: .95rem; }
   .access-label { gap: .4rem; font-size: .8rem; line-height: 1.25; }
+  .viewer-menu { gap: .55rem; }
+  .viewer-menu:has(.organizer-link) > span { display: none; }
   .entry-frame, .dashboard { margin-top: .8rem; }
   .entry-frame { align-items: end; padding: 14rem 1.35rem 2.15rem; min-height: auto; }
   .entry-art {

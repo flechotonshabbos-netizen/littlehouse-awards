@@ -10,6 +10,7 @@ export default async function LoginPage() {
     const dashboard = await callAwards('awards_dashboard', { p_session_hash: sessionHash }).catch(() => null);
     if (dashboard) redirect('/awards');
   }
+  const schedule = await callAwards('awards_public_schedule', {}).catch(() => null);
 
   return (
     <div className="site-page">
@@ -26,7 +27,7 @@ export default async function LoginPage() {
           <SignInForm />
         </div>
       </main>
-      <SiteFooter />
+      <SiteFooter revealAt={schedule?.revealAt} />
     </div>
   );
 }

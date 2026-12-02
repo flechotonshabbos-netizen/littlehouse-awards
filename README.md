@@ -4,7 +4,7 @@ Premiação privada para os 17 convidados do Little House. Cada pessoa entra com
 
 Quem cria um tema pode incluir uma descrição opcional de até 500 caracteres, selecionar de 0 a 17 indicados e completar a votação com opções de texto livre. Cada tema precisa ter de 2 a 20 opções no total.
 
-Em **19 de dezembro de 2026**, no horário de Fortaleza, a criação de temas e as duas votações encerram às **10h**. A data da cerimônia, o ranking por temas vencidos e os vencedores por tema aparecem às **11h**.
+O horário inicial de encerramento é **19 de dezembro de 2026, às 10h**, e o da revelação é **11h** no mesmo dia, no horário de Fortaleza. A data inicial da cerimônia é **19 de dezembro de 2026**. O site carrega essas datas do Supabase.
 
 ## Configuração do Supabase
 
@@ -23,10 +23,14 @@ Em **19 de dezembro de 2026**, no horário de Fortaleza, a criação de temas e 
    - `SUPABASE_URL` recebe a URL do projeto.
    - `SUPABASE_SECRET_KEY` recebe a chave secreta do servidor.
    - `AWARDS_PEPPER` recebe um valor gerado por `openssl rand -hex 32`. Guarde o valor original para manter as senhas válidas.
-   - `CEREMONY_DATE` recebe a data a ser revelada, no formato `AAAA-MM-DD`.
+   - `AWARDS_ADMIN_KEY` recebe outra senha forte gerada por `openssl rand -hex 32`, usada apenas pelo Robert para desbloquear o painel.
 
 4. Rode `pnpm invites` uma vez. As 17 senhas ficam em `.private/convites.json`. O comando pode ser repetido com o mesmo arquivo e a mesma configuração. Guarde uma cópia privada e compartilhe cada senha apenas com o convidado correspondente.
 5. Rode `pnpm dev` e acesse [http://localhost:3000](http://localhost:3000). Use um projeto de teste ou o Supabase local para simular votos sem afetar a votação real. Se alternar de projeto, use outro checkout ou guarde o arquivo privado de cada ambiente separadamente.
+
+## Organização da premiação
+
+Entre com o convite do Robert e abra **Organização**. A senha de administrador libera o painel por 15 minutos. Salve os três campos no horário de Fortaleza. Prazos já cumpridos ficam fixos, e a data da cerimônia pode ser corrigida depois da revelação. As alterações são gravadas no Supabase e entram em vigor sem novo deploy.
 
 ## MCP do Supabase no Codex
 

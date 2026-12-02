@@ -3,7 +3,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
-import type { Dashboard } from '@/lib/types';
+import type { Dashboard, OrganizerAccess, PublicSchedule } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
 export const sessionLifetime = 7 * 24 * 60 * 60;
@@ -15,6 +15,25 @@ type Rpc = {
   };
   awards_sign_out: { args: { p_session_hash: string }; result: null };
   awards_dashboard: { args: { p_session_hash: string }; result: Dashboard | null };
+  awards_public_schedule: { args: Record<never, never>; result: PublicSchedule };
+  awards_unlock_organizer: {
+    args: { p_session_hash: string; p_unlock_hash: string };
+    result: boolean;
+  };
+  awards_organizer_schedule: {
+    args: { p_session_hash: string; p_unlock_hash: string | null };
+    result: OrganizerAccess | null;
+  };
+  awards_update_schedule: {
+    args: {
+      p_session_hash: string;
+      p_unlock_hash: string;
+      p_ceremony_date: string;
+      p_close_local: string | null;
+      p_reveal_local: string | null;
+    };
+    result: 'ok' | 'unauthorized' | 'invalid' | 'fixed' | 'past' | 'order';
+  };
   awards_create_theme: {
     args: {
       p_session_hash: string;
@@ -71,17 +90,4 @@ export async function callAwards<Name extends keyof Rpc>(
 export async function getSessionHash() {
   const token = (await cookies()).get(sessionCookie)?.value;
   return token && /^[a-zA-Z0-9_-]{43}$/.test(token) ? sessionDigest(token) : null;
-}
-
-export function getCeremonyDate() {
-  const date = process.env.CEREMONY_DATE?.trim();
-  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-
-  const instant = new Date(date + 'T12:00:00Z');
-  if (Number.isNaN(instant.getTime()) || instant.toISOString().slice(0, 10) !== date) return null;
-
-  return {
-    iso: date,
-    label: new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' }).format(instant),
-  };
 }

@@ -4,7 +4,8 @@ import { HighlightVote, ThemeVote } from '@/components/ballots';
 import { Countdown } from '@/components/countdown';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { ThemeComposer } from '@/components/theme-composer';
-import { callAwards, getCeremonyDate, getSessionHash } from '@/lib/backend';
+import { callAwards, getSessionHash } from '@/lib/backend';
+import { formatCeremonyDate, formatScheduleTime } from '@/lib/schedule';
 import type { Ballot, Results } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -20,8 +21,8 @@ function BallotView({ dashboard }: { dashboard: Ballot }) {
           <h1 id="awards-title">{open ? <>A votação está <em>aberta.</em></> : <>O palco está <em>quase pronto.</em></>}</h1>
           <p className="muted">
             {open
-              ? 'Crie temas e vote nos seus favoritos até 19 de dezembro, às 10h.'
-              : 'A data da cerimônia e os resultados saem às 11h, no horário de Fortaleza.'}
+              ? <>Crie temas e vote nos seus favoritos até <time dateTime={dashboard.closeAt}>{formatScheduleTime(dashboard.closeAt)}</time>, no horário de Fortaleza.</>
+              : <>A data da cerimônia e os resultados saem em <time dateTime={dashboard.revealAt}>{formatScheduleTime(dashboard.revealAt)}</time>, no horário de Fortaleza.</>}
           </p>
           <Countdown now={dashboard.now} target={open ? dashboard.closeAt : dashboard.revealAt} waiting={!open} />
         </div>
@@ -54,23 +55,19 @@ function BallotView({ dashboard }: { dashboard: Ballot }) {
 }
 
 function ResultsView({ dashboard }: { dashboard: Results }) {
-  const ceremony = getCeremonyDate();
-
   return (
     <>
       <section className="dashboard-hero result-hero entrance" aria-labelledby="awards-title">
         <div className="dashboard-hero-copy">
           <p className="eyebrow"><Sparkle size={17} aria-hidden="true" /> Resultados revelados</p>
           <h1 id="awards-title">Os escolhidos <em>da casa.</em></h1>
-          {ceremony ? (
-            <div className="ceremony">
-              <CalendarDays size={22} strokeWidth={1.55} aria-hidden="true" />
-              <div>
-                <span>Cerimônia</span>
-                <time dateTime={ceremony.iso}>{ceremony.label}</time>
-              </div>
+          <div className="ceremony">
+            <CalendarDays size={22} strokeWidth={1.55} aria-hidden="true" />
+            <div>
+              <span>Cerimônia</span>
+              <time dateTime={dashboard.ceremonyDate}>{formatCeremonyDate(dashboard.ceremonyDate)}</time>
             </div>
-          ) : <p className="muted">A data da cerimônia será confirmada.</p>}
+          </div>
         </div>
       </section>
 
@@ -141,11 +138,11 @@ export default async function AwardsPage() {
 
   return (
     <div className="site-page">
-      <SiteHeader viewer={dashboard.viewer.name} />
+      <SiteHeader viewer={dashboard.viewer.name} isOrganizer={dashboard.viewer.isOrganizer} />
       <main className="dashboard">
         {dashboard.phase === 'revealed' ? <ResultsView dashboard={dashboard} /> : <BallotView dashboard={dashboard} />}
       </main>
-      <SiteFooter />
+      <SiteFooter revealAt={dashboard.revealAt} />
     </div>
   );
 }

@@ -9,12 +9,18 @@ export type Theme = {
   selectedOptionId: string | null;
 };
 
-type DashboardBase = {
-  viewer: { id: string; name: string };
-  now: string;
+export type PublicSchedule = {
   closeAt: string;
   revealAt: string;
 };
+
+type DashboardBase = PublicSchedule & {
+  viewer: { id: string; name: string; isOrganizer: boolean };
+  now: string;
+};
+
+export type OrganizerSchedule = PublicSchedule & { now: string; expiresAt: string; ceremonyDate: string };
+export type OrganizerAccess = { status: 'locked' } | (OrganizerSchedule & { status: 'unlocked' });
 
 export type Ballot = DashboardBase & {
   phase: 'open' | 'waiting';
@@ -36,6 +42,7 @@ export type ThemeResult = {
 
 export type Results = DashboardBase & {
   phase: 'revealed';
+  ceremonyDate: string;
   ranking: { name: string; wins: number; position: number }[];
   results: ThemeResult[];
 };

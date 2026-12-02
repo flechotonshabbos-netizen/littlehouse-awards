@@ -1,8 +1,10 @@
 import { LockKeyhole, LogOut, Sparkle } from 'lucide-react';
 import Link from 'next/link';
 import { signOut } from '@/app/actions';
+import { organizerPath } from '@/lib/organizer';
+import { formatScheduleTime } from '@/lib/schedule';
 
-export function SiteHeader({ viewer }: { viewer?: string }) {
+export function SiteHeader({ viewer, isOrganizer = false }: { viewer?: string; isOrganizer?: boolean }) {
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -13,6 +15,7 @@ export function SiteHeader({ viewer }: { viewer?: string }) {
 
         {viewer ? (
           <form action={signOut} className="viewer-menu">
+            {isOrganizer && <Link href={organizerPath} prefetch={false} className="organizer-link">Organização</Link>}
             <span>{viewer}</span>
             <button className="icon-button" type="submit" title="Sair" aria-label="Sair">
               <LogOut size={17} aria-hidden="true" />
@@ -29,11 +32,16 @@ export function SiteHeader({ viewer }: { viewer?: string }) {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ revealAt }: { revealAt?: string }) {
   return (
     <footer className="site-footer">
       <span>Little House © 2026</span>
-      <span><Sparkle size={13} aria-hidden="true" /> Revelação em 19 dez, às 11h</span>
+      {revealAt && (
+        <span className="footer-reveal">
+          <Sparkle size={13} aria-hidden="true" />
+          <span>Revelação em <time dateTime={revealAt}>{formatScheduleTime(revealAt)}</time></span>
+        </span>
+      )}
     </footer>
   );
 }
