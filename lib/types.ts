@@ -3,6 +3,7 @@ export type Option = { id: string; label: string };
 export type Theme = {
   id: string;
   title: string;
+  description: string | null;
   author: string;
   options: Option[];
   selectedOptionId: string | null;
@@ -25,6 +26,7 @@ export type Ballot = DashboardBase & {
 export type ThemeResult = {
   id: string;
   title: string;
+  description: string | null;
   author: string;
   winners: { label: string; votes: number }[];
   totalVotes: number;

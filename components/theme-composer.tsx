@@ -6,19 +6,27 @@ import { createTheme } from '@/app/actions';
 import type { ActionState } from '@/lib/types';
 
 const initial: ActionState = {};
-const initialOptions = [{ key: 0, value: '' }, { key: 1, value: '' }];
+const initialNomineeCount = 2;
 
 export function ThemeComposer({ participants }: { participants: string[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const nextOption = useRef(2);
+  const nextOption = useRef(0);
   const [title, setTitle] = useState('');
-  const [options, setOptions] = useState(initialOptions);
+  const [description, setDescription] = useState('');
+  const [nomineeCount, setNomineeCount] = useState(initialNomineeCount);
+  const [nominees, setNominees] = useState<string[]>([]);
+  const [options, setOptions] = useState<{ key: number; value: string }[]>([]);
+  const remaining = nomineeCount - nominees.length;
+  const total = nominees.length + options.length;
 
   const [state, action, pending] = useActionState(async (previous: ActionState, formData: FormData) => {
     const result = await createTheme(previous, formData);
     if (result.ok) {
       setTitle('');
-      setOptions(initialOptions);
+      setDescription('');
+      setNomineeCount(initialNomineeCount);
+      setNominees([]);
+      setOptions([]);
       dialog.current?.close();
     }
     return result;
@@ -27,6 +35,10 @@ export function ThemeComposer({ participants }: { participants: string[] }) {
   function addOption() {
     const key = nextOption.current++;
     setOptions([...options, { key, value: '' }]);
+  }
+
+  function toggleNominee(name: string, checked: boolean) {
+    setNominees((current) => checked ? [...current, name] : current.filter((nominee) => nominee !== name));
   }
 
   return (
@@ -55,19 +67,68 @@ export function ThemeComposer({ participants }: { participants: string[] }) {
               onChange={(event) => setTitle(event.target.value)}
             />
           </div>
+          <div className="composer-field">
+            <label htmlFor="theme-description">Descrição do tema (opcional)</label>
+            <textarea
+              id="theme-description"
+              name="description"
+              rows={3}
+              maxLength={500}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
+          <div className="composer-field">
+            <label htmlFor="theme-nominee-count">Quantidade de indicados</label>
+            <select
+              id="theme-nominee-count"
+              name="nomineeCount"
+              value={nomineeCount}
+              onChange={(event) => setNomineeCount(Number(event.target.value))}
+            >
+              <option value={0}>Nenhum convidado</option>
+              {participants.map((_, index) => <option key={index + 1} value={index + 1}>{index + 1}</option>)}
+            </select>
+          </div>
+          {(nomineeCount > 0 || nominees.length > 0) && (
+            <fieldset className="composer-options composer-nominees">
+              <legend>Convidados indicados</legend>
+              <p className="muted" role="status">
+                {nominees.length} de {nomineeCount} selecionados
+                {remaining > 0 && (remaining === 1 ? ' · Falta 1' : ' · Faltam ' + remaining)}
+                {remaining < 0 && ' · Remova ' + Math.abs(remaining)}
+              </p>
+              <div className="nominee-grid">
+                {participants.map((name) => {
+                  const checked = nominees.includes(name);
+                  return (
+                    <label className="vote-option" key={name}>
+                      <input
+                        type="checkbox"
+                        name="nominee"
+                        value={name}
+                        checked={checked}
+                        disabled={!checked && remaining <= 0}
+                        onChange={(event) => toggleNominee(name, event.target.checked)}
+                      />
+                      <span>{name}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
           <fieldset className="composer-options">
-            <legend>Opções de voto</legend>
-            <p className="muted">Escolha um convidado da lista ou escreva uma opção livre.</p>
-            <datalist id="award-participants">
-              {participants.map((name) => <option key={name} value={name} />)}
-            </datalist>
+            <legend>Opções de texto livre</legend>
+            <p className="muted">
+              {nomineeCount < 2 ? 'Complete o tema com pelo menos duas opções de voto no total.' : 'Adicione outras opções se fizer sentido para o tema.'}
+            </p>
             {options.map((option, index) => (
               <div className="composer-option" key={option.key}>
                 <label className="sr-only" htmlFor={'theme-option-' + option.key}>Opção {index + 1}</label>
                 <input
                   id={'theme-option-' + option.key}
                   name="option"
-                  list="award-participants"
                   placeholder={'Opção ' + (index + 1)}
                   required
                   maxLength={80}
@@ -76,26 +137,25 @@ export function ThemeComposer({ participants }: { participants: string[] }) {
                     current.key === option.key ? { ...current, value: event.target.value } : current,
                   ))}
                 />
-                {options.length > 2 && (
-                  <button
-                    className="icon-button"
-                    type="button"
-                    aria-label={'Remover opção ' + (index + 1)}
-                    onClick={() => setOptions(options.filter((current) => current.key !== option.key))}
-                  >
-                    <X size={17} aria-hidden="true" />
-                  </button>
-                )}
+                <button
+                  className="icon-button"
+                  type="button"
+                  aria-label={'Remover opção ' + (index + 1)}
+                  onClick={() => setOptions(options.filter((current) => current.key !== option.key))}
+                >
+                  <X size={17} aria-hidden="true" />
+                </button>
               </div>
             ))}
-            {options.length < 20 && (
+            {options.length + nomineeCount < 20 && (
               <button type="button" className="button button-quiet" onClick={addOption}>
                 <Plus size={17} aria-hidden="true" /> Adicionar opção
               </button>
             )}
+            {options.length + nomineeCount > 20 && <p className="feedback">Remova opções livres até ter no máximo 20 opções no total.</p>}
           </fieldset>
           {state.error && <p className="feedback" role="alert">{state.error}</p>}
-          <button className="button button-gold composer-submit" type="submit" disabled={pending}>
+          <button className="button button-gold composer-submit" type="submit" disabled={pending || remaining !== 0 || total < 2 || total > 20}>
             {pending ? 'Publicando…' : 'Publicar tema'}
           </button>
         </form>

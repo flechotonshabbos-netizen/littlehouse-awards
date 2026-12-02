@@ -2,18 +2,20 @@
 
 Premiação privada para os 17 convidados do Little House. Cada pessoa entra com a senha do convite, pode publicar vários temas e tem um voto por tema, além de um voto separado para **Tema Mais Relevante**.
 
+Quem cria um tema pode incluir uma descrição opcional de até 500 caracteres, selecionar de 0 a 17 indicados e completar a votação com opções de texto livre. Cada tema precisa ter de 2 a 20 opções no total.
+
 Em **19 de dezembro de 2026**, no horário de Fortaleza, a criação de temas e as duas votações encerram às **10h**. A data da cerimônia, o ranking por temas vencidos e os vencedores por tema aparecem às **11h**.
 
 ## Configuração do Supabase
 
 1. Crie um projeto exclusivo em [supabase.com/dashboard](https://supabase.com/dashboard). Em **Connect**, copie a URL do projeto e, em **Settings → API Keys**, obtenha a chave secreta de servidor. A chave `service_role` do Supabase local também funciona.
-2. No terminal, instale as dependências com Node.js 24 e pnpm 10. Autentique a CLI do Supabase, informe o identificador público do seu projeto e aplique a migração.
+2. No terminal, instale as dependências com Node.js 24 e pnpm 10. Autentique a CLI do Supabase, confira as migrações pendentes e aplique-as ao projeto pelo identificador público.
 
    ```bash
    pnpm install --frozen-lockfile
-   pnpm dlx supabase login
-   pnpm dlx supabase link --project-ref SEU_PROJECT_REF
-   pnpm dlx supabase db push
+   pnpm dlx supabase login --agent no --output-format text
+   pnpm dlx supabase db push --remote=SEU_PROJECT_REF --dry-run
+   pnpm dlx supabase db push --remote=SEU_PROJECT_REF
    ```
 
 3. Copie `.env.example` para `.env.local` e preencha as quatro variáveis.

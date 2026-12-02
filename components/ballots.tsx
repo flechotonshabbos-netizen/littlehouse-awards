@@ -16,6 +16,7 @@ export function ThemeVote({ theme, open }: { theme: Theme; open: boolean }) {
   return (
     <article className="theme-card">
       <h3>{theme.title}</h3>
+      {theme.description && <p className="theme-description">{theme.description}</p>}
       <p className="byline">Criado por {theme.author}</p>
       {confirmed ? (
         <p className="receipt" role="status"><Check size={17} aria-hidden="true" /> Seu voto foi em <strong>{confirmed.label}</strong></p>

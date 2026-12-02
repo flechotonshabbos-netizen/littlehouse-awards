@@ -109,6 +109,7 @@ function ResultsView({ dashboard }: { dashboard: Results }) {
                   <p className="result-highlight"><Sparkle size={16} aria-hidden="true" /> {theme.highlightPosition}º em relevância</p>
                 )}
                 <h3>{theme.title}</h3>
+                {theme.description && <p className="theme-description">{theme.description}</p>}
                 <p className="byline">Criado por {theme.author}</p>
                 {theme.winners.length ? (
                   <ul className="winners" aria-label={theme.winners.length > 1 ? 'Vencedores empatados' : 'Vencedor'}>

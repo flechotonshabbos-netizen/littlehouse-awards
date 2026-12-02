@@ -16,8 +16,15 @@ type Rpc = {
   awards_sign_out: { args: { p_session_hash: string }; result: null };
   awards_dashboard: { args: { p_session_hash: string }; result: Dashboard | null };
   awards_create_theme: {
-    args: { p_session_hash: string; p_title: string; p_options: string[] };
-    result: 'ok' | 'invalid' | 'unauthorized' | 'closed';
+    args: {
+      p_session_hash: string;
+      p_title: string;
+      p_description: string | null;
+      p_nominee_count: number;
+      p_nominees: string[];
+      p_free_options: string[];
+    };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'nominees' | 'guest_option';
   };
   awards_vote: {
     args: { p_session_hash: string; p_theme: string; p_option: string };

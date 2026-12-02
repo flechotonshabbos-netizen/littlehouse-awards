@@ -18,6 +18,10 @@ function readField(formData: FormData, field: string) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+function readFields(formData: FormData, field: string) {
+  return formData.getAll(field).map((value) => typeof value === 'string' ? value.trim() : '');
+}
+
 export async function signIn(_: ActionState, formData: FormData): Promise<ActionState> {
   const code = readField(formData, 'code').toLowerCase();
   if (!/^[a-z]{2}\d{3}$/.test(code)) return { error: invalidCode };
@@ -71,7 +75,7 @@ export async function signOut() {
 async function mutate(
   action: (sessionHash: string) => Promise<string>,
   invalid: string,
-  duplicate = 'Seu voto já foi registrado.',
+  errors: Record<string, string> = {},
 ): Promise<ActionState> {
   const sessionHash = await getSessionHash();
   if (!sessionHash) redirect('/');
@@ -90,23 +94,41 @@ async function mutate(
   revalidatePath('/awards');
   if (result === 'ok') return { ok: true };
   if (result === 'closed') return { error: 'A votação já encerrou.' };
-  if (result === 'duplicate') return { error: duplicate };
-  return { error: invalid };
+  return { error: errors[result] ?? (result === 'duplicate' ? 'Seu voto já foi registrado.' : invalid) };
 }
 
 export async function createTheme(_: ActionState, formData: FormData): Promise<ActionState> {
   const title = readField(formData, 'title');
-  const options = formData.getAll('option').map((value) => typeof value === 'string' ? value.trim() : '');
-  const unique = new Set(options.map((option) => option.toLowerCase()));
+  const description = readField(formData, 'description');
+  const count = readField(formData, 'nomineeCount');
+  const nominees = readFields(formData, 'nominee');
+  const freeOptions = readFields(formData, 'option');
+  const total = nominees.length + freeOptions.length;
 
-  if (!title || title.length > 100 || options.length < 2 || options.length > 20
-    || options.some((option) => !option || option.length > 80) || unique.size !== options.length) {
-    return { error: 'Informe um título e pelo menos duas opções diferentes.' };
+  if (!title || title.length > 100) return { error: 'Informe um título de até 100 caracteres.' };
+  if (description.length > 500) return { error: 'A descrição deve ter até 500 caracteres.' };
+
+  const nomineeError = 'Selecione a quantidade indicada de convidados diferentes da lista.';
+  if (!/^(?:[0-9]|1[0-7])$/.test(count) || nominees.length !== Number(count)
+    || nominees.some((name) => !name) || new Set(nominees).size !== nominees.length) {
+    return { error: nomineeError };
+  }
+  if (total < 2 || total > 20 || freeOptions.some((option) => !option || option.length > 80)
+    || new Set(freeOptions.map((option) => option.toLowerCase())).size !== freeOptions.length) {
+    return { error: 'Informe de 2 a 20 opções diferentes, com até 80 caracteres por opção livre.' };
   }
 
   return mutate(
-    (p_session_hash) => callAwards('awards_create_theme', { p_session_hash, p_title: title, p_options: options }),
+    (p_session_hash) => callAwards('awards_create_theme', {
+      p_session_hash,
+      p_title: title,
+      p_description: description || null,
+      p_nominee_count: Number(count),
+      p_nominees: nominees,
+      p_free_options: freeOptions,
+    }),
     'Confira o título e as opções do tema.',
+    { nominees: nomineeError, guest_option: 'Para indicar um convidado, selecione o nome na lista de indicados.' },
   );
 }
 
@@ -128,6 +150,6 @@ export async function castHighlightVote(_: ActionState, formData: FormData): Pro
   return mutate(
     (p_session_hash) => callAwards('awards_vote_highlight', { p_session_hash, p_theme: theme }),
     'Escolha um dos temas disponíveis.',
-    'Seu voto de relevância já foi registrado.',
+    { duplicate: 'Seu voto de relevância já foi registrado.' },
   );
 }
