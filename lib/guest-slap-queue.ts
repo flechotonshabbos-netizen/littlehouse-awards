@@ -1,6 +1,6 @@
 import { guestIdPattern } from '@/lib/guest-photos';
-import { guestSlapsPath, readGuestSlapBatch, slapBatchSize, slapIntervalMs, slapMaxRecipients } from '@/lib/guest-slaps';
-import type { GuestSlapBatch, GuestSlapCount } from '@/lib/guest-slaps';
+import { guestSlapsPath, isGuestAction, readGuestSlapBatch, slapBatchSize, slapIntervalMs, slapMaxRecipients } from '@/lib/guest-slaps';
+import type { GuestAction, GuestSlapBatch, GuestSlapCount } from '@/lib/guest-slaps';
 
 type ActiveBatch = { batch: GuestSlapBatch; startedAt: number };
 type SavedQueue = { pending: GuestSlapCount[]; active: ActiveBatch | null; nextAt: number };
@@ -8,15 +8,16 @@ type QueueSnapshot = SavedQueue & { confirmed: Record<string, number>; message: 
 
 const emptySnapshot: QueueSnapshot = { pending: [], active: null, nextAt: 0, confirmed: {}, message: '' };
 const retryLifetimeMs = 24 * 60 * 60 * 1000;
-const offlineMessage = 'Os tapas estão na fila. O envio será retomado quando a conexão voltar.';
-const retryMessage = 'Os tapas estão na fila. Tentando enviar novamente.';
+const offlineMessage = 'As ações estão na fila. O envio será retomado quando a conexão voltar.';
+const retryMessage = 'As ações estão na fila. Tentando enviar novamente.';
 
 function readQueue(key: string, viewerId: string): SavedQueue {
   try {
     const saved: SavedQueue = JSON.parse(sessionStorage.getItem(key) ?? 'null');
     if (saved && Array.isArray(saved.pending) && Number.isFinite(saved.nextAt)) {
-      const pending = saved.pending.filter((tap) => typeof tap?.guestId === 'string' && guestIdPattern.test(tap.guestId)
-        && tap.guestId !== viewerId && Number.isSafeInteger(tap.count) && tap.count > 0);
+      const pending = saved.pending.map((tap) => ({ ...tap, action: tap?.action ?? 'slap' }))
+        .filter((tap) => typeof tap.guestId === 'string' && guestIdPattern.test(tap.guestId) && isGuestAction(tap.action)
+          && tap.guestId !== viewerId && Number.isSafeInteger(tap.count) && tap.count > 0);
       const active = saved.active && readGuestSlapBatch(saved.active.batch) && saved.active.batch.viewerId === viewerId
         && Number.isFinite(saved.active.startedAt) ? saved.active : null;
       return { pending, active, nextAt: saved.nextAt };
@@ -38,9 +39,9 @@ function takeBatch(pending: GuestSlapCount[]) {
       continue;
     }
     const count = Math.min(budget, tap.count);
-    taps.push({ guestId: tap.guestId, count });
+    taps.push({ guestId: tap.guestId, action: tap.action, count });
     budget -= count;
-    if (tap.count > count) overflow = { guestId: tap.guestId, count: tap.count - count };
+    if (tap.count > count) overflow = { guestId: tap.guestId, action: tap.action, count: tap.count - count };
   }
   // Move a partially drained recipient behind those that are still waiting.
   if (overflow) remaining.push(overflow);
@@ -93,14 +94,14 @@ export class GuestSlapQueue {
     this.schedule();
   }
 
-  enqueue(viewerId: string, guestId: string) {
+  enqueue(viewerId: string, guestId: string, action: GuestAction = 'slap') {
     this.setViewer(viewerId);
     if (this.blocked || guestId === viewerId) return;
     const { pending, active, nextAt } = this.snapshot;
-    const previous = pending.find((tap) => tap.guestId === guestId);
+    const previous = pending.find((tap) => tap.guestId === guestId && tap.action === action);
     const updated = previous
-      ? pending.map((tap) => tap === previous ? { guestId, count: tap.count + 1 } : tap)
-      : [...pending, { guestId, count: 1 }];
+      ? pending.map((tap) => tap === previous ? { ...tap, count: tap.count + 1 } : tap)
+      : [...pending, { guestId, action, count: 1 }];
     this.change({ pending: updated, nextAt: !active && !pending.length ? Math.max(nextAt, Date.now() + slapIntervalMs) : nextAt });
     this.schedule();
   }
@@ -178,7 +179,10 @@ export class GuestSlapQueue {
         const { totals }: { totals: GuestSlapCount[] } = await response.json();
         if (this.viewerId !== viewerId) return;
         const confirmed = { ...this.snapshot.confirmed };
-        for (const { guestId, count } of totals) confirmed[guestId] = Math.max(count, confirmed[guestId] ?? 0);
+        for (const { guestId, action, count } of totals) {
+          const key = guestId + ':' + action;
+          confirmed[key] = Math.max(count, confirmed[key] ?? 0);
+        }
         this.failures = 0;
         this.change({ active: null, confirmed, nextAt: Date.now() + slapIntervalMs, message: '' });
       } else if (response.status === 429) {
@@ -186,11 +190,11 @@ export class GuestSlapQueue {
         this.change({ nextAt: Math.max(this.snapshot.nextAt, Date.now() + wait) });
       } else if (response.status === 401) {
         this.blocked = true;
-        this.change({ message: 'Entre novamente com seu convite para retomar os tapas da fila.' });
+        this.change({ message: 'Entre novamente com seu convite para retomar as ações da fila.' });
       } else if (response.status >= 500) {
         this.retry();
       } else {
-        this.change({ active: null, message: 'Não foi possível enviar um dos lotes de tapas.' });
+        this.change({ active: null, message: 'Não foi possível enviar um dos lotes de ações.' });
       }
     } catch {
       if (this.viewerId === viewerId) this.retry();

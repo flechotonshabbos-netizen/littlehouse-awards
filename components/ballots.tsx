@@ -1,18 +1,21 @@
+import { Sun } from 'lucide-react';
 import { ThemeChoice, ThemeRelevance } from '@/components/vote-forms';
 import { GuestAvatar } from '@/components/guest-avatar';
 import { Reveal } from '@/components/site-motion';
 import { DeleteOwnTheme, ThemeComposer } from '@/components/theme-composer';
-import type { Nominee, Theme } from '@/lib/types';
+import { ThemeSocialPanel } from '@/components/theme-social';
+import type { Nominee, Theme, ThemeSocial } from '@/lib/types';
 
-export function ThemeVote({ theme, open, order, participants }: {
-  theme: Theme; open: boolean; order: number; participants: Nominee[];
+export function ThemeVote({ theme, open, order, participants, social, featured = false }: {
+  theme: Theme; open: boolean; order: number; participants: Nominee[]; social?: ThemeSocial; featured?: boolean;
 }) {
   const voted = theme.options.find((option) => option.id === theme.selectedOptionId);
   const showNominees = !open || Boolean(voted);
   const nominees = showNominees ? theme.options.filter((option) => option.nomineeId !== null) : [];
 
   return (
-    <Reveal className="theme-card ballot-card" order={order}>
+    <Reveal className={'theme-card ballot-card' + (featured ? ' theme-of-day' : '')} order={order} id={'card-' + theme.id}>
+      {featured && <p className="theme-of-day-badge"><Sun size={14} aria-hidden="true" /> Tema do dia</p>}
       <div className="theme-card-heading">
         <h3>{theme.title}</h3>
         <ThemeRelevance id={theme.id} title={theme.title} score={theme.relevanceScore} vote={theme.myRelevanceVote} open={open} />
@@ -29,6 +32,7 @@ export function ThemeVote({ theme, open, order, participants }: {
           ))}
         </ul>
       )}
+      <ThemeSocialPanel themeId={theme.id} social={social} open={open} />
       {open && theme.editOptions !== undefined && (
         <div className="own-theme-actions">
           <ThemeComposer participants={participants} theme={theme} />

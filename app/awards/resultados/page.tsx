@@ -25,6 +25,7 @@ export default async function GuestResultsPage({ searchParams }: {
   if (!dashboard) redirect('/');
   if (dashboard.mode === 'revealed' && wantsPreview) redirect(resultsPath);
 
+  const duels = dashboard.mode === 'locked' ? [] : (await callAwards('awards_duels', { p_session_hash: session }).catch(() => null))?.duels ?? [];
   const tutorialSeen = dashboard.mode === 'revealed'
     && await callAwards('awards_tutorial_seen', { p_session_hash: session });
   const revealTime = <time dateTime={dashboard.revealAt}>{formatScheduleTime(dashboard.revealAt)}</time>;
@@ -60,10 +61,10 @@ export default async function GuestResultsPage({ searchParams }: {
               </div>
               <Countdown now={dashboard.now} target={dashboard.revealAt} waiting />
             </aside>
-            <ResultsView dashboard={dashboard} simulated />
+            <ResultsView dashboard={dashboard} simulated duels={duels} />
           </>
         )}
-        {dashboard.mode === 'revealed' && <ResultsView dashboard={dashboard} />}
+        {dashboard.mode === 'revealed' && <ResultsView dashboard={dashboard} duels={duels} />}
       </main>
       <SiteFooter revealAt={dashboard.revealAt} />
       {dashboard.mode === 'revealed' && (

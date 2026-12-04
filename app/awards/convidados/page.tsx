@@ -8,7 +8,7 @@ import { GuestSlapControl, GuestSlapStatus } from '@/components/guest-slaps';
 import { Reveal } from '@/components/site-motion';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { callAwards, getSessionHash } from '@/lib/backend';
-import { formatSlapCount } from '@/lib/guest-slaps';
+import { formatActionCount, guestActions } from '@/lib/guest-slaps';
 
 export default async function GuestsPage() {
   const session = await getSessionHash();
@@ -28,7 +28,7 @@ export default async function GuestsPage() {
           <Link href="/awards" className="button button-quiet">Voltar para a premiação</Link>
           <p className="eyebrow"><Users size={17} aria-hidden="true" /> Little House Awards</p>
           <h1>Convidados</h1>
-          <p className="muted">Edite seu perfil e dê tapas anônimos nos seus amigos.</p>
+          <p className="muted">Edite seu perfil e mande tapas, dedos do meio, beijos, chutes e abraços anônimos para os seus amigos.</p>
           <GuestSlapStatus viewerId={directory.viewer.id} />
         </header>
         <div className="guest-grid">
@@ -41,7 +41,11 @@ export default async function GuestsPage() {
                   <div>
                     <h2>{guest.name}</h2>
                     {own && <p className="byline">Meu perfil</p>}
-                    {own && <p className="byline">{formatSlapCount(guest.slapCount)} {guest.slapCount === 1 ? 'recebido' : 'recebidos'}</p>}
+                    {own && (
+                      <p className="byline">
+                        {guestActions.filter(({ id }) => guest.actionCounts[id]).map(({ id, emoji }) => emoji + ' ' + formatActionCount(id, guest.actionCounts[id] ?? 0)).join(' · ') || 'Nada recebido ainda'}
+                      </p>
+                    )}
                   </div>
                 </div>
                 {own ? (
@@ -50,7 +54,7 @@ export default async function GuestsPage() {
                     <GuestPhotoEditor hasPhoto={Boolean(guest.photoId)} />
                   </div>
                 ) : (
-                  <GuestSlapControl viewerId={directory.viewer.id} guestId={guest.id} name={guest.name} count={guest.slapCount} />
+                  <GuestSlapControl viewerId={directory.viewer.id} guestId={guest.id} name={guest.name} counts={guest.actionCounts} />
                 )}
               </Reveal>
             );

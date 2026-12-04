@@ -5,11 +5,13 @@ import { HouseRanking } from '@/components/house-ranking';
 import { OptionLabel } from '@/components/option-label';
 import { HeroTitle, ResultsLights, Reveal } from '@/components/site-motion';
 import { formatCeremonyDate } from '@/lib/schedule';
-import type { AwardsResults, ThemeResult } from '@/lib/types';
+import { DuelResult } from '@/components/duel-card';
+import type { AwardsResults, Duel, ThemeResult } from '@/lib/types';
 
 type ResultsViewProps = {
   dashboard: Omit<AwardsResults, 'ceremonyDate'> & { ceremonyDate?: string };
   simulated?: boolean;
+  duels?: Duel[];
 };
 
 const podiumPositions = [1, 2, 3] as const;
@@ -87,7 +89,7 @@ function ThemeResults({ theme, order }: { theme: ThemeResult; order: number }) {
   );
 }
 
-export function ResultsView({ dashboard, simulated = false }: ResultsViewProps) {
+export function ResultsView({ dashboard, simulated = false, duels = [] }: ResultsViewProps) {
   return (
     <>
       <ResultsLights />
@@ -157,6 +159,24 @@ export function ResultsView({ dashboard, simulated = false }: ResultsViewProps) 
           </>
         ) : <p className="empty-state muted">Nenhum tema publicado.</p>}
       </section>
+
+      {duels.length > 0 && (
+        <section className="dashboard-section" aria-labelledby="duels-title">
+          <div className="section-heading">
+            <div>
+              <h2 id="duels-title">Duelos</h2>
+              <p className="muted">Disputas da casa, com o placar de cada lado.</p>
+            </div>
+          </div>
+          <div className="theme-grid duel-grid">
+            {duels.map((duel, index) => (
+              <Reveal key={duel.id} className="theme-card duel-card" order={index % 4}>
+                <DuelResult duel={duel} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
     </>
   );
 }

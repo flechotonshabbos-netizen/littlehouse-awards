@@ -38,6 +38,8 @@ Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que
 
 Em **Convidados**, o botão **Dar tapa** permite tocar quantas vezes quiser nos perfis dos amigos. Cada cartão mostra o total confirmado. A aba envia até 20 tapas por lote, com pelo menos três segundos entre envios. O banco soma os totais por perfil e guarda apenas o identificador temporário do lote para evitar duplicações em caso de falha.
 
+Na home, cada tema tem reações com emoji e comentários expansíveis (só aparecem lá, não nos resultados), e um **tema do dia** é destacado de forma determinística. Em **Duelos**, qualquer convidado cria uma disputa entre dois lados, terminando no dia do resultado ou em uma data escolhida (de hoje até 31/12/2026). A página atualiza os votos a cada 5 segundos e, se ninguém criar um duelo no dia, o banco gera um automaticamente. Os duelos aparecem no fim dos resultados. O **Queridômetro** repete o modelo do BBB: um emoji por amigo por dia, com histórico e a lista de quem deu cada emoji. Em **Convidados**, além do tapa há dedo do meio, beijo, chute e abraço, todos anônimos.
+
 Para um ambiente Supabase novo, crie no Storage o bucket privado `awards-avatars`, limitado a `image/webp` e 1 MB por objeto. A aplicação aceita JPG, PNG e WebP de até 3 MB e grava a versão quadrada em WebP pelo servidor.
 
 ## MCP do Supabase no Codex

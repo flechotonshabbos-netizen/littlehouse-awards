@@ -10,11 +10,12 @@ import { ThemeComposer } from '@/components/theme-composer';
 import { resultsPath } from '@/lib/awards-paths';
 import { callAwards, getSessionHash } from '@/lib/backend';
 import { formatScheduleTime } from '@/lib/schedule';
-import type { Ballot } from '@/lib/types';
+import { themeOfDay } from '@/lib/theme-of-day';
+import type { Ballot, ThemeSocialData } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-function BallotView({ dashboard }: { dashboard: Ballot }) {
+function BallotView({ dashboard, social }: { dashboard: Ballot; social: ThemeSocialData | null }) {
   const open = dashboard.phase === 'open';
 
   return (
@@ -44,7 +45,8 @@ function BallotView({ dashboard }: { dashboard: Ballot }) {
           {open && <ThemeComposer participants={dashboard.nominees} />}
         </div>
         {dashboard.themes.length ? (
-          <ThemeList themes={dashboard.themes} open={open} participants={dashboard.nominees} />
+          <ThemeList themes={dashboard.themes} open={open} participants={dashboard.nominees} social={social}
+            featuredId={themeOfDay(dashboard.themes.map((theme) => theme.id), dashboard.now)} />
         ) : (
           <div className="empty-state">
             <div className="section-icon"><Trophy size={24} strokeWidth={1.5} aria-hidden="true" /></div>
@@ -61,9 +63,11 @@ export default async function AwardsPage({ searchParams }: { searchParams: Promi
   const sessionHash = await getSessionHash();
   if (!sessionHash) redirect('/');
 
-  const [dashboard, tutorialSeen] = await Promise.all([
+  const [dashboard, tutorialSeen, social] = await Promise.all([
     callAwards('awards_dashboard', { p_session_hash: sessionHash }),
     callAwards('awards_tutorial_seen', { p_session_hash: sessionHash }),
+    // Comentários e reações são complementares: a página continua funcionando sem eles.
+    callAwards('awards_theme_social', { p_session_hash: sessionHash }).catch(() => null),
   ]);
   if (!dashboard) redirect('/');
   if (dashboard.phase === 'revealed') {
@@ -75,7 +79,7 @@ export default async function AwardsPage({ searchParams }: { searchParams: Promi
     <div className="site-page">
       <SiteHeader viewer={dashboard.viewer.name} isOrganizer={dashboard.viewer.isOrganizer} />
       <main className="dashboard">
-        <BallotView dashboard={dashboard} />
+        <BallotView dashboard={dashboard} social={social} />
       </main>
       <SiteFooter revealAt={dashboard.revealAt} />
       <AwardsTutorial key={dashboard.viewer.id} viewerId={dashboard.viewer.id} seen={Boolean(tutorialSeen)} phase={dashboard.phase} />

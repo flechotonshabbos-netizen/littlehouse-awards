@@ -16,17 +16,19 @@ type RevealProps = {
   as?: 'article' | 'li' | 'span';
   children: ReactNode;
   className?: string;
+  id?: string;
   order?: number;
   effect?: 'podium';
 };
 
-export function Reveal({ as = 'article', children, className, order = 0, effect }: RevealProps) {
+export function Reveal({ as = 'article', children, className, id, order = 0, effect }: RevealProps) {
   const reduced = useReducedMotion();
   const Element = m[as];
   const podium = effect === 'podium';
 
   return (
     <Element
+      id={id}
       className={className}
       initial={false}
       whileInView={reduced ? undefined : podium

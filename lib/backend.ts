@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
 import type { GuestSlapCount, GuestSlapResult } from '@/lib/guest-slaps';
-import type { Dashboard, GuestList, GuestResults, OrganizerAccess, OrganizerPreview, OrganizerTheme, PublicSchedule, RelevanceVote } from '@/lib/types';
+import type { Dashboard, DuelList, GuestList, GuestResults, OrganizerAccess, OrganizerPreview, OrganizerTheme, PublicSchedule, Queridometro, QueridometroEmoji, ReactionId, RelevanceVote, ThemeSocialData } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
 export const sessionLifetime = 7 * 24 * 60 * 60;
@@ -93,6 +93,40 @@ type Rpc = {
   awards_delete_own_theme: {
     args: { p_session_hash: string; p_theme: string };
     result: 'ok' | 'unauthorized' | 'closed' | 'not_found';
+  };
+  awards_theme_social: { args: { p_session_hash: string }; result: ThemeSocialData | null };
+  awards_add_theme_comment: {
+    args: { p_session_hash: string; p_theme: string; p_body: string };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'not_found' | 'limited';
+  };
+  awards_delete_theme_comment: {
+    args: { p_session_hash: string; p_comment: string };
+    result: 'ok' | 'unauthorized' | 'not_found';
+  };
+  awards_toggle_theme_reaction: {
+    args: { p_session_hash: string; p_theme: string; p_emoji: ReactionId };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'not_found' | 'limited';
+  };
+  awards_duels: { args: { p_session_hash: string }; result: DuelList | null };
+  awards_create_duel: {
+    args: {
+      p_session_hash: string; p_title: string; p_option_a: string; p_option_b: string;
+      p_ends_on: string | null; p_at_reveal: boolean;
+    };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'date' | 'limited';
+  };
+  awards_vote_duel: {
+    args: { p_session_hash: string; p_duel: string; p_side: 'a' | 'b' };
+    result: 'ok' | 'invalid' | 'unauthorized' | 'closed' | 'not_found';
+  };
+  awards_delete_duel: {
+    args: { p_session_hash: string; p_duel: string };
+    result: 'ok' | 'unauthorized' | 'not_found';
+  };
+  awards_queridometro: { args: { p_session_hash: string; p_day: string | null }; result: Queridometro | null };
+  awards_set_queridometro: {
+    args: { p_session_hash: string; p_votes: { guestId: string; emoji: QueridometroEmoji }[] };
+    result: 'ok' | 'invalid' | 'unauthorized';
   };
   awards_vote: {
     args: { p_session_hash: string; p_theme: string; p_option: string };

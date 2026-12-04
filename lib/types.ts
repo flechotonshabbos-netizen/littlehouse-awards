@@ -1,3 +1,5 @@
+import type { GuestAction } from '@/lib/guest-slaps';
+
 export type Option = {
   id: string;
   label: string;
@@ -72,8 +74,77 @@ export type GuestProfile = {
   id: string;
   name: string;
   photoId: string | null;
-  slapCount: number;
+  actionCounts: Partial<Record<GuestAction, number>>;
   canSeed: boolean;
 };
 
 export type GuestList = { viewer: DashboardBase['viewer']; guests: GuestProfile[] };
+
+export const reactionSuggestions = ['🔥', '😂', '💀', '👏', '😱', '❤️', '👀', '🤡'] as const;
+export type ReactionId = string;
+
+const emojiSegmenter = new Intl.Segmenter('pt-BR', { granularity: 'grapheme' });
+// Aceita exatamente um emoji (inclui bandeiras, tons de pele e sequências com ZWJ).
+export function isSingleEmoji(value: string) {
+  const segments = [...emojiSegmenter.segment(value)];
+  return segments.length === 1 && value.length <= 20 && /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(value);
+}
+
+export type ThemeSocial = {
+  comments: { id: string; body: string; createdAt: string; mine: boolean }[];
+  reactions: Partial<Record<ReactionId, number>>;
+  myReactions: ReactionId[];
+};
+export type ThemeSocialData = { viewerId: string; themes: Record<string, ThemeSocial> };
+
+export type DuelSide = { label: string; participantId: string | null; photoId: string | null; votes: number };
+export type Duel = {
+  id: string;
+  title: string;
+  auto: boolean;
+  mine: boolean;
+  endsOn: string | null;
+  endsAt: string;
+  closed: boolean;
+  createdAt: string;
+  myVote: 'a' | 'b' | null;
+  a: DuelSide;
+  b: DuelSide;
+};
+export type DuelList = {
+  viewer: DashboardBase['viewer'];
+  now: string;
+  today: string;
+  revealAt: string;
+  guests: string[];
+  duels: Duel[];
+};
+
+export const queridometroOptions = [
+  { id: 'heart', emoji: '❤️', label: 'Coração' },
+  { id: 'plant', emoji: '🌱', label: 'Planta' },
+  { id: 'snake', emoji: '🐍', label: 'Cobra' },
+  { id: 'bag', emoji: '🧳', label: 'Mala' },
+  { id: 'vomit', emoji: '🤮', label: 'Vômito' },
+  { id: 'bomb', emoji: '💣', label: 'Bomba' },
+  { id: 'cookie', emoji: '🍪', label: 'Biscoito' },
+  { id: 'broken', emoji: '💔', label: 'Coração partido' },
+] as const;
+export type QueridometroEmoji = typeof queridometroOptions[number]['id'];
+
+export type QueridometroGuest = {
+  id: string;
+  name: string;
+  photoId: string | null;
+  mine: QueridometroEmoji | null;
+  counts: Partial<Record<QueridometroEmoji, number>>;
+  givers: Partial<Record<QueridometroEmoji, string[]>>;
+};
+export type Queridometro = {
+  viewer: DashboardBase['viewer'];
+  today: string;
+  day: string;
+  previousDay: string | null;
+  nextDay: string | null;
+  guests: QueridometroGuest[];
+};
