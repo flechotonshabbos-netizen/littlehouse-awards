@@ -121,7 +121,7 @@ type Rpc = {
   };
   awards_delete_duel: {
     args: { p_session_hash: string; p_duel: string };
-    result: 'ok' | 'unauthorized' | 'not_found';
+    result: 'ok' | 'unauthorized' | 'not_found' | 'has_votes';
   };
   awards_queridometro: { args: { p_session_hash: string; p_day: string | null }; result: Queridometro | null };
   awards_queridometro_totals: { args: { p_session_hash: string }; result: QueridometroTotal[] | null };

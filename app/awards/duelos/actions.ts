@@ -61,7 +61,7 @@ export async function deleteDuel(_: ActionState, formData: FormData): Promise<Ac
   return mutate(
     (p_session_hash) => callAwards('awards_delete_duel', { p_session_hash, p_duel: duel }),
     'Não foi possível excluir o duelo.',
-    { not_found: 'Esse duelo já não existe.' },
+    { not_found: 'Esse duelo já não existe.', has_votes: 'Duelos com votos ficam guardados para os resultados.' },
     paths,
   );
 }

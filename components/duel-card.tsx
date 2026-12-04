@@ -74,7 +74,7 @@ export function DuelCard({ duel }: { duel: Duel }) {
       </div>
       <p className="result-count">{total} {total === 1 ? 'voto' : 'votos'} no total{duel.closed && !tie && total > 0
         ? ' · Vencedor: ' + (duel.a.votes > duel.b.votes ? duel.a.label : duel.b.label) : ''}{duel.closed && tie && total > 0 ? ' · Empate' : ''}</p>
-      {duel.mine && !duel.closed && <DuelDelete id={duel.id} />}
+      {duel.mine && !duel.closed && total === 0 && <DuelDelete id={duel.id} />}
     </article>
   );
 }
