@@ -6,12 +6,14 @@ import { OptionLabel } from '@/components/option-label';
 import { HeroTitle, ResultsLights, Reveal } from '@/components/site-motion';
 import { formatCeremonyDate } from '@/lib/schedule';
 import { DuelResult } from '@/components/duel-card';
-import type { AwardsResults, Duel, ThemeResult } from '@/lib/types';
+import { queridometroOptions } from '@/lib/types';
+import type { AwardsResults, Duel, QueridometroTotal, ThemeResult } from '@/lib/types';
 
 type ResultsViewProps = {
   dashboard: Omit<AwardsResults, 'ceremonyDate'> & { ceremonyDate?: string };
   simulated?: boolean;
   duels?: Duel[];
+  queridometro?: QueridometroTotal[];
 };
 
 const podiumPositions = [1, 2, 3] as const;
@@ -89,7 +91,7 @@ function ThemeResults({ theme, order }: { theme: ThemeResult; order: number }) {
   );
 }
 
-export function ResultsView({ dashboard, simulated = false, duels = [] }: ResultsViewProps) {
+export function ResultsView({ dashboard, simulated = false, duels = [], queridometro = [] }: ResultsViewProps) {
   return (
     <>
       <ResultsLights />
@@ -159,6 +161,33 @@ export function ResultsView({ dashboard, simulated = false, duels = [] }: Result
           </>
         ) : <p className="empty-state muted">Nenhum tema publicado.</p>}
       </section>
+
+      {queridometro.some((guest) => Object.values(guest.counts).some(Boolean)) && (
+        <section className="dashboard-section" aria-labelledby="queridometro-title">
+          <div className="section-heading">
+            <div>
+              <h2 id="queridometro-title">Queridômetro</h2>
+              <p className="muted">Soma de todos os dias, ordenada por corações. Os votos são anônimos.</p>
+            </div>
+          </div>
+          <ol className="queridometro-board" role="list">
+            {queridometro.map((guest, index) => (
+              <Reveal as="li" key={guest.id} className="theme-card queridometro-card" order={index % 4}>
+                <div className="queridometro-person">
+                  <span className="rank-position">{index + 1}º</span>
+                  <GuestAvatar name={guest.name} photoId={guest.photoId} compact />
+                  <strong>{guest.name}</strong>
+                </div>
+                <ul className="queridometro-counts" aria-label={'Emojis recebidos por ' + guest.name}>
+                  {queridometroOptions.filter(({ id }) => guest.counts[id]).map(({ id, emoji, label }) => (
+                    <li key={id}><span aria-hidden="true">{emoji}</span><span className="sr-only">{label}</span> {guest.counts[id]}</li>
+                  ))}
+                </ul>
+              </Reveal>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {duels.length > 0 && (
         <section className="dashboard-section" aria-labelledby="duels-title">

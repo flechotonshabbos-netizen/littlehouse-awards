@@ -138,8 +138,8 @@ export type QueridometroGuest = {
   photoId: string | null;
   mine: QueridometroEmoji | null;
   counts: Partial<Record<QueridometroEmoji, number>>;
-  givers: Partial<Record<QueridometroEmoji, string[]>>;
 };
+export type QueridometroTotal = Omit<QueridometroGuest, 'mine'>;
 export type Queridometro = {
   viewer: DashboardBase['viewer'];
   today: string;

@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
 import type { GuestSlapCount, GuestSlapResult } from '@/lib/guest-slaps';
-import type { Dashboard, DuelList, GuestList, GuestResults, OrganizerAccess, OrganizerPreview, OrganizerTheme, PublicSchedule, Queridometro, QueridometroEmoji, ReactionId, RelevanceVote, ThemeSocialData } from '@/lib/types';
+import type { Dashboard, DuelList, GuestList, GuestResults, OrganizerAccess, OrganizerPreview, OrganizerTheme, PublicSchedule, Queridometro, QueridometroEmoji, QueridometroTotal, ReactionId, RelevanceVote, ThemeSocialData } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
 export const sessionLifetime = 7 * 24 * 60 * 60;
@@ -124,6 +124,7 @@ type Rpc = {
     result: 'ok' | 'unauthorized' | 'not_found';
   };
   awards_queridometro: { args: { p_session_hash: string; p_day: string | null }; result: Queridometro | null };
+  awards_queridometro_totals: { args: { p_session_hash: string }; result: QueridometroTotal[] | null };
   awards_set_queridometro: {
     args: { p_session_hash: string; p_votes: { guestId: string; emoji: QueridometroEmoji }[] };
     result: 'ok' | 'invalid' | 'unauthorized';

@@ -38,7 +38,7 @@ export default async function QueridometroPage({ searchParams }: { searchParams:
           <Link href={awardsPath} className="button button-quiet">Voltar para a premiação</Link>
           <p className="eyebrow"><Heart size={17} aria-hidden="true" /> Little House Awards</p>
           <h1>Queridômetro</h1>
-          <p className="muted">Todo dia, dê um emoji para cada amigo. Os emojis recebidos e quem deu cada um aparecem para todos.</p>
+          <p className="muted">Todo dia, dê um emoji para cada amigo. Os emojis recebidos aparecem para todos, mas quem deu cada um é anônimo. O resumo de todos os dias aparece nos resultados.</p>
         </header>
 
         {isToday && (
@@ -84,16 +84,6 @@ export default async function QueridometroPage({ searchParams }: { searchParams:
                       ))}
                     </ul>
                   ) : <p className="muted">Nenhum emoji ainda.</p>}
-                  {received.length > 0 && (
-                    <details className="queridometro-givers">
-                      <summary>Quem deu</summary>
-                      <ul>
-                        {received.map(({ id, emoji, label }) => (
-                          <li key={id}><span aria-hidden="true">{emoji}</span> <strong>{label}:</strong> {(guest.givers[id] ?? []).join(', ')}</li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
                 </Reveal>
               );
             })}
