@@ -15,11 +15,10 @@ export function StatsScene() {
   useCues([
     { at: 0.1, run: () => audio.whoosh(0.7, true, 0.4) },
     ...stats.flatMap((stat, index) => [
-      { at: stat.at, run: () => audio.pop(index * 3) },
-      ...Array.from({ length: 14 }, (_, tick) => ({ at: stat.at + 0.15 + tick * 0.09, run: () => audio.tick(tick * 0.8) })),
+      { at: stat.at, run: () => audio.pop(0) },
+      ...Array.from({ length: 14 }, (_, tick) => ({ at: stat.at + 0.15 + tick * 0.09, run: () => audio.tick(0) })),
       { at: stat.at + 1.6, run: () => { audio.impact(0.7); fx.burst(0.25 + index * 0.25, 0.5, 60, 0.9); fx.shake(0.5); } },
     ]),
-    { at: 4.4, run: () => audio.riser(1.6) },
   ]);
 
   return (

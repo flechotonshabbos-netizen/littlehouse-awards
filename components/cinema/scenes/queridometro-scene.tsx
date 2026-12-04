@@ -34,7 +34,7 @@ export function QueridometroScene() {
       run: () => {
         audio.whoosh(0.5, true, 0.3);
         if (rank === 0) {
-          audio.riser(1); audio.fanfare(); fx.confetti(90, true); fx.emojiRain(['❤️', '💖'], 40);
+          audio.fanfare(); fx.confetti(90, true); fx.emojiRain(['❤️', '💖'], 40);
         }
       },
     })),
@@ -45,7 +45,7 @@ export function QueridometroScene() {
     ...awards.map((award, order) => ({
       at: awardAt(order),
       run: () => {
-        audio.pop(order * 2); audio.impact(0.8); audio.sparkle(8);
+        audio.pop(0); audio.impact(0.8); audio.sparkle(8);
         fx.emojiRain([emojiOf(award.id)], 22); fx.shockwave(0.5, 0.5);
       },
     })),

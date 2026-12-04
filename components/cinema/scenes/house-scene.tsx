@@ -17,14 +17,13 @@ export function HouseScene() {
     { at: 0.1, run: () => { audio.impact(1.1); audio.whoosh(0.6, false, 0.4); fx.shockwave(0.5, 0.35, '#f4ce85'); fx.shake(0.8); } },
     ...reversed.map((_, index) => ({
       at: line.titleEnd + index * line.perOther,
-      run: () => { audio.tick(index * 0.5, 0.14); if (index % 3 === 0) audio.whoosh(0.3, true, 0.12); },
+      run: () => { audio.tick(0, 0.14); if (index % 3 === 0) audio.whoosh(0.3, true, 0.12); },
     })),
     ...podium.flatMap((_, index) => {
       const place = podium.length - index;
       const at = line.revealAt(place);
       const first = place === 1;
       return [
-        { at: at - (first ? 3.4 : 2.5), run: () => (first ? audio.riser(3.3) : audio.drumroll(2.4)) },
         { at: at - (first ? 1.1 : 0), run: () => { if (first) fx.flash(0.2); } },
         { at, run: () => {
           audio.impact(first ? 1.8 : 1.1);

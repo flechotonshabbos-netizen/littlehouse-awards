@@ -21,12 +21,11 @@ export function MostVotedScene() {
       at: startOf(index),
       run: () => {
         if (index === 0) return;
-        audio.tick((rows.length - index) * 0.7, 0.16);
+        audio.tick(0, 0.16);
         audio.whoosh(0.35, true, 0.14);
       },
     })),
     ...(rows.length ? [
-      { at: leaderAt - 2.2, run: () => audio.riser(2.2) },
       { at: leaderAt + 0.1, run: () => {
         audio.impact(1.6); audio.fanfare(); audio.applause(4);
         fx.shockwave(0.3, 0.3, '#ffe8a8', true); fx.burst(0.3, 0.3, 200, 1.4); fx.flash(0.9); fx.shake(1.6);

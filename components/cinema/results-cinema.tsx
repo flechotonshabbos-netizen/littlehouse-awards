@@ -213,6 +213,16 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], ceremo
     audio.stopAll();
   }, [audio]);
 
+  const hudTimer = useRef<number | undefined>(undefined);
+  const [hudOn, setHudOn] = useState(false);
+  function tapHud(event: React.PointerEvent) {
+    // Celular deitado: o toque mostra os controles por alguns segundos.
+    if (event.pointerType !== 'touch' || (event.target as HTMLElement).closest('.cin-hud')) return;
+    setHudOn(true);
+    window.clearTimeout(hudTimer.current);
+    hudTimer.current = window.setTimeout(() => setHudOn(false), 4500);
+  }
+
   function wakeCursor() {
     setCursorHidden(false);
     window.clearTimeout(cursorTimer.current);
@@ -242,14 +252,14 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], ceremo
   const fadeOut = Number.isFinite(scene.duration) ? clamp01((scene.duration - t) / 0.5) : 1;
 
   return (
-    <div ref={root} className={'cin-root' + (fullscreen ? ' cin-fullscreen' : '') + (cursorHidden && stage === 'playing' ? ' cin-nocursor' : '')}
-      onPointerMove={wakeCursor}>
+    <div ref={root} className={'cin-root' + (fullscreen ? ' cin-fullscreen' : '') + (cursorHidden && stage === 'playing' ? ' cin-nocursor' : '') + (hudOn ? ' cin-hud-on' : '')}
+      onPointerMove={wakeCursor} onPointerDown={tapHud}>
       {stage === 'idle' ? (
         <div className="cin-start">
           <img src="/trofeu.webp" alt="" />
           <p className="eyebrow">{simulated ? 'Ensaio com dados fictícios' : 'Little House Awards 2026'}</p>
           <h1>A noite dos resultados</h1>
-          <p className="muted">Ligue o som e, se estiver projetando, use a tela cheia. Espaço pausa, F tela cheia e M muda o som.</p>
+          <p className="muted">Ligue o som e, se estiver projetando, use a tela cheia.<span className="cin-keys"> Espaço pausa, F tela cheia e M muda o som.</span></p>
           <div className="cin-start-actions">
             <button type="button" className="button button-gold cin-start-button" onClick={() => void start()}>
               <Play size={18} aria-hidden="true" /> Iniciar cerimônia
@@ -294,7 +304,7 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], ceremo
               <button type="button" onClick={toggleMute} aria-label={muted ? 'Ativar som' : 'Silenciar'}>
                 {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
               </button>
-              <button type="button" onClick={toggleFullscreen} aria-label="Tela cheia"><Maximize2 size={18} aria-hidden="true" /></button>
+              {document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen} aria-label="Tela cheia"><Maximize2 size={18} aria-hidden="true" /></button>}
               <button type="button" className="cin-skip" onClick={leave} disabled={!unlocked}
                 title={unlocked ? undefined : 'Disponível depois do Ranking da casa e dos Convidados mais votados'}>
                 {unlocked ? 'Pular para os resultados' : 'Pular (após o ranking e os mais votados)'}

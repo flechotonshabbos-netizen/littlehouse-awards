@@ -50,11 +50,8 @@ export function ThemesScene() {
     { at: 0.1, run: () => { audio.impact(1); audio.whoosh(0.6, true, 0.4); fx.shockwave(0.5, 0.3); fx.shake(0.6); } },
     ...(line.podium ? [
       { at: line.intro + 0.7, run: () => audio.whoosh(0.7, true, 0.3) },
-      { at: line.intro + 3.2 - 2.2, run: () => audio.drumroll(2.2) },
       { at: line.intro + 3.2, run: () => { audio.impact(1); audio.chime([0, 4, 7]); fx.burst(0.5, 0.65, 80); fx.shake(0.8); } },
-      { at: line.intro + 6.6 - 2.2, run: () => audio.drumroll(2.2) },
       { at: line.intro + 6.6, run: () => { audio.impact(1.2); audio.chime([0, 4, 7, 12]); fx.burst(0.5, 0.5, 110); fx.shake(1.1); } },
-      { at: line.intro + 10.4 - 3, run: () => audio.riser(3) },
       { at: line.intro + 10.4, run: () => {
         audio.impact(1.7); audio.fanfare(); audio.applause(4);
         fx.shockwave(0.5, 0.35, '#ffe8a8', true); fx.burst(0.5, 0.35, 200, 1.4); fx.confetti(140, true); fx.flash(0.9); fx.shake(1.6);
@@ -67,8 +64,8 @@ export function ThemesScene() {
       return [
         { at: at + 0.1, run: () => audio.whoosh(0.55, true, 0.3) },
         ...(options.some((option) => option.votes > 0) ? [
-          { at: at + 1.2, run: () => { for (let step = 0; step < 6; step += 1) window.setTimeout(() => audio.tick(step, 0.1), step * 90); } },
-          { at: at + 3.1, run: () => { audio.pop(7); audio.sparkle(8); fx.burst(0.5, 0.52, 70, 1); fx.sparks(0.5, 0.6, 24); } },
+          { at: at + 1.2, run: () => { for (let step = 0; step < 6; step += 1) window.setTimeout(() => audio.tick(0, 0.1), step * 90); } },
+          { at: at + 3.1, run: () => { audio.pop(0); audio.sparkle(8); fx.burst(0.5, 0.52, 70, 1); fx.sparks(0.5, 0.6, 24); } },
         ] : []),
       ];
     }),

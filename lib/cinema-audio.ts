@@ -1,19 +1,13 @@
-// Motor de áudio da apresentação: efeitos sintetizados com Web Audio e,
-// opcionalmente, trilha e aplausos carregados de /public/audio.
-type Files = { music: AudioBuffer | null; applause: AudioBuffer | null };
+// Motor de áudio da apresentação: só efeitos pontuais sintetizados com Web Audio.
+// Sem trilha e sem sons crescentes (risers, rufares, escalas subindo).
 
 export class CinemaAudio {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
   private fx!: GainNode;
-  private musicGain!: GainNode;
   private reverb!: ConvolverNode;
   private noise!: AudioBuffer;
-  private files: Files = { music: null, applause: null };
-  private musicNodes: AudioNode[] = [];
-  private musicSource: AudioBufferSourceNode | null = null;
   private muted = false;
-  hasMusicFile = false;
 
   get ready() {
     return this.ctx !== null;
@@ -34,9 +28,6 @@ export class CinemaAudio {
       this.master.connect(limiter).connect(ctx.destination);
       this.fx = ctx.createGain();
       this.fx.connect(this.master);
-      this.musicGain = ctx.createGain();
-      this.musicGain.gain.value = 0.5;
-      this.musicGain.connect(this.master);
 
       this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = this.noise.getChannelData(0);
@@ -54,26 +45,8 @@ export class CinemaAudio {
       const reverbGain = ctx.createGain();
       reverbGain.gain.value = 0.35;
       this.reverb.connect(reverbGain).connect(this.master);
-      void this.loadFiles();
     }
     if (this.ctx.state === 'suspended') await this.ctx.resume();
-  }
-
-  private async loadFiles() {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const load = async (url: string) => {
-      try {
-        const response = await fetch(url);
-        if (!response.ok || !response.headers.get('content-type')?.startsWith('audio')) return null;
-        return await ctx.decodeAudioData(await response.arrayBuffer());
-      } catch {
-        return null;
-      }
-    };
-    const [music, applause] = await Promise.all([load('/audio/trilha.mp3'), load('/audio/aplausos.mp3')]);
-    this.files = { music, applause };
-    this.hasMusicFile = music !== null;
   }
 
   setMuted(muted: boolean) {
@@ -90,7 +63,7 @@ export class CinemaAudio {
   }
 
   stopAll() {
-    this.stopMusic();
+    // Nada contínuo para parar: os efeitos são curtos.
   }
 
   private out(node: AudioNode, wet = 0.25) {
@@ -119,7 +92,8 @@ export class CinemaAudio {
     return source;
   }
 
-  whoosh(duration = 0.9, rising = true, volume = 0.5) {
+  whoosh(duration = 0.9, _rising = false, volume = 0.5) {
+    const rising = false;
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -159,36 +133,6 @@ export class CinemaAudio {
     this.out(crackGain, 0.6);
   }
 
-  riser(duration = 3) {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.5, now + duration);
-    gain.gain.linearRampToValueAtTime(0, now + duration + 0.05);
-    for (const detune of [-14, 0, 14]) {
-      const osc = ctx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.detune.value = detune;
-      osc.frequency.setValueAtTime(110, now);
-      osc.frequency.exponentialRampToValueAtTime(880, now + duration);
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(400, now);
-      filter.frequency.exponentialRampToValueAtTime(7000, now + duration);
-      osc.connect(filter).connect(gain);
-      osc.start(now);
-      osc.stop(now + duration + 0.1);
-    }
-    const hiss = ctx.createBiquadFilter();
-    hiss.type = 'highpass';
-    hiss.frequency.setValueAtTime(800, now);
-    hiss.frequency.exponentialRampToValueAtTime(6000, now + duration);
-    this.noiseSource(now, duration + 0.1).connect(hiss).connect(gain);
-    this.out(gain, 0.3);
-  }
-
   tick(pitch = 0, volume = 0.18) {
     const ctx = this.ctx;
     if (!ctx) return;
@@ -210,8 +154,7 @@ export class CinemaAudio {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(420 * 2 ** (pitch / 12), now);
-    osc.frequency.exponentialRampToValueAtTime(880 * 2 ** (pitch / 12), now + 0.08);
+    osc.frequency.value = 600 * 2 ** (pitch / 12);
     const gain = ctx.createGain();
     this.envelope(gain, now, 0.003, 0.02, 0.12, 0.3);
     osc.connect(gain);
@@ -220,39 +163,8 @@ export class CinemaAudio {
     this.out(gain, 0.3);
   }
 
-  drumroll(duration = 2.2) {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    let time = 0;
-    let gap = 0.13;
-    while (time < duration) {
-      const progress = time / duration;
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1800 + Math.random() * 600;
-      filter.Q.value = 0.8;
-      const gain = ctx.createGain();
-      this.envelope(gain, now + time, 0.002, 0.01, 0.09, 0.12 + progress * 0.45);
-      this.noiseSource(now + time, 0.15).connect(filter).connect(gain);
-      this.out(gain, 0.2);
-      time += gap;
-      gap = Math.max(0.035, gap * 0.93);
-    }
-    const thump = ctx.createOscillator();
-    thump.type = 'sine';
-    thump.frequency.value = 70;
-    const thumpGain = ctx.createGain();
-    thumpGain.gain.setValueAtTime(0.0001, now);
-    thumpGain.gain.exponentialRampToValueAtTime(0.5, now + duration);
-    thumpGain.gain.linearRampToValueAtTime(0, now + duration + 0.05);
-    thump.connect(thumpGain);
-    thump.start(now);
-    thump.stop(now + duration + 0.1);
-    this.out(thumpGain, 0.2);
-  }
-
-  chime(notes: number[] = [0, 4, 7, 12], spacing = 0.09, volume = 0.22) {
+  chime(notes: number[] = [0, 4, 7, 12], _spacing = 0, volume = 0.22) {
+    const spacing = 0;
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -304,7 +216,7 @@ export class CinemaAudio {
       osc.type = 'sine';
       osc.frequency.value = 1800 + Math.random() * 3200;
       const gain = ctx.createGain();
-      const at = now + index * 0.06 + Math.random() * 0.04;
+      const at = now + Math.random() * 0.5;
       this.envelope(gain, at, 0.002, 0.01, 0.25, 0.08);
       osc.connect(gain);
       osc.start(at);
@@ -317,22 +229,11 @@ export class CinemaAudio {
     const ctx = this.ctx;
     if (!ctx) return;
     const now = ctx.currentTime;
-    if (this.files.applause) {
-      const source = ctx.createBufferSource();
-      source.buffer = this.files.applause;
-      const gain = ctx.createGain();
-      this.envelope(gain, now, 0.3, duration, 1.5, 0.7);
-      source.connect(gain);
-      source.start(now);
-      source.stop(now + duration + 2);
-      this.out(gain, 0.2);
-      return;
-    }
     // Aplausos sintetizados: muitas palmas curtas de ruído filtrado.
     const claps = Math.floor(duration * 55);
     for (let index = 0; index < claps; index += 1) {
       const at = now + Math.random() * duration;
-      const swell = Math.sin((Math.min(1, (at - now) / duration)) * Math.PI) ** 0.6;
+      const swell = 0.7;
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
       filter.frequency.value = 1200 + Math.random() * 2600;
@@ -342,83 +243,5 @@ export class CinemaAudio {
       this.noiseSource(at, 0.12).connect(filter).connect(gain);
       this.out(gain, 0.35);
     }
-  }
-
-  startMusic() {
-    const ctx = this.ctx;
-    if (!ctx || this.musicNodes.length || this.musicSource) return;
-    const now = ctx.currentTime;
-    this.musicGain.gain.cancelScheduledValues(now);
-    this.musicGain.gain.setValueAtTime(0.0001, now);
-    this.musicGain.gain.linearRampToValueAtTime(0.5, now + 3);
-
-    if (this.files.music) {
-      const source = ctx.createBufferSource();
-      source.buffer = this.files.music;
-      source.loop = true;
-      source.connect(this.musicGain);
-      source.start(now);
-      this.musicSource = source;
-      return;
-    }
-
-    // Trilha sintetizada: pad grave em Dó menor com pulso suave.
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 700;
-    const lfo = ctx.createOscillator();
-    lfo.frequency.value = 0.12;
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 380;
-    lfo.connect(lfoGain).connect(filter.frequency);
-    lfo.start(now);
-    filter.connect(this.musicGain);
-    this.musicNodes.push(filter, lfo, lfoGain);
-    for (const semitones of [-24, -17, -12, -5, 0, 3]) {
-      for (const detune of [-8, 8]) {
-        const osc = ctx.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.value = 261.63 * 2 ** (semitones / 12);
-        osc.detune.value = detune;
-        const gain = ctx.createGain();
-        gain.gain.value = 0.035;
-        osc.connect(gain).connect(filter);
-        osc.start(now);
-        this.musicNodes.push(osc, gain);
-      }
-    }
-    const pulse = ctx.createOscillator();
-    pulse.type = 'sine';
-    pulse.frequency.value = 65.41;
-    const pulseGain = ctx.createGain();
-    const beat = ctx.createOscillator();
-    beat.frequency.value = 1.1;
-    const beatDepth = ctx.createGain();
-    beatDepth.gain.value = 0.12;
-    pulseGain.gain.value = 0.16;
-    beat.connect(beatDepth).connect(pulseGain.gain);
-    pulse.connect(pulseGain).connect(this.musicGain);
-    pulse.start(now);
-    beat.start(now);
-    this.musicNodes.push(pulse, pulseGain, beat, beatDepth);
-  }
-
-  stopMusic() {
-    const ctx = this.ctx;
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    this.musicGain.gain.cancelScheduledValues(now);
-    this.musicGain.gain.setTargetAtTime(0.0001, now, 0.4);
-    const nodes = this.musicNodes;
-    const source = this.musicSource;
-    this.musicNodes = [];
-    this.musicSource = null;
-    window.setTimeout(() => {
-      for (const node of nodes) {
-        try { (node as OscillatorNode).stop?.(); } catch { /* já parado */ }
-        node.disconnect();
-      }
-      try { source?.stop(); } catch { /* já parado */ }
-    }, 2200);
   }
 }

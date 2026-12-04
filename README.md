@@ -44,7 +44,7 @@ Na home, cada tema tem reações com emoji e comentários expansíveis (só apar
 
 No dia da revelação, **Resultados** abre uma apresentação em tela cheia, pensada para projeção, com cenas em sequência (abertura, números da noite, Ranking da casa, Convidados mais votados, temas, Queridômetro, duelos e encerramento), contadores crescentes, fogos, confete e efeitos sonoros. O botão **Pular** só habilita depois do Ranking da casa e dos Convidados mais votados; depois disso, quem já assistiu pode ir direto aos resultados. Atalhos: Espaço pausa, → e ← trocam de cena (após liberar), F tela cheia, M muda o som. Quem prefere menos movimento recebe uma versão simplificada.
 
-Antes do dia, só o Robert vê a apresentação, em **Organização → Simulação** (com os temas atuais e votos fictícios; há um "Modo ensaio" para liberar o pular). Os sons são sintetizados no navegador; arquivos opcionais `trilha.mp3` e `aplausos.mp3` em `public/audio/` substituem a trilha e os aplausos sintetizados.
+Antes do dia, só o Robert vê a apresentação, em **Organização → Simulação** (com os temas atuais e votos fictícios; há um "Modo ensaio" para liberar o pular). Só há efeitos sonoros pontuais, sintetizados no navegador: sem trilha de fundo e sem sons crescentes. A apresentação se adapta ao celular em pé.
 
 Para um ambiente Supabase novo, crie no Storage o bucket privado `awards-avatars`, limitado a `image/webp` e 1 MB por objeto. A aplicação aceita JPG, PNG e WebP de até 3 MB e grava a versão quadrada em WebP pelo servidor.
 

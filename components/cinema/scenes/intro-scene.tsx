@@ -10,7 +10,6 @@ export function IntroScene() {
   const date = p(6.4, 0.9);
 
   useCues([
-    { at: 0.15, run: () => { audio.startMusic(); audio.riser(2.9); } },
     { at: 1.2, run: () => fx.flash(0.15) },
     { at: 3, run: () => {
       audio.impact(1.5); audio.fanfare();

@@ -155,3 +155,115 @@
 
 /* Numerais em fonte sem serifa: o "1" da Cormorant lembra um "I". */
 .cin-stat strong, .cin-duel-share, .cin-step-block b, .cin-relevance-row b, .cin-step-block i { font-family: var(--sans); font-weight: 800; letter-spacing: -.02em; }
+
+/* Toque: sem :hover, o HUD fica sempre visível. */
+@media (hover: none) {
+  .cin-hud { opacity: 1; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .cin-keys { display: none; }
+}
+.cin-root { height: 100dvh; }
+.cin-controls button { min-width: 2.75rem; min-height: 2.75rem; }
+
+/* Celular em pé: palco vertical, 1u ≈ 2,55% da largura (a tela tem ~39u). */
+@media (max-aspect-ratio: 1/1) {
+  .cin-root { --u: min(2.55vw, 1.25vh); }
+  .cin-scene { inset: 0 0 calc(var(--u) * 14); gap: calc(var(--u) * 1.6); padding: calc(var(--u) * 2) calc(var(--u) * 2.5); }
+  .cin-scene h2, .cin-start h1 { font-size: calc(var(--u) * 4.2); }
+  .cin-title { padding: 0 calc(var(--u) * 2); }
+  .cin-kicker { font-size: calc(var(--u) * 1.2); letter-spacing: .2em; }
+  .cin-hint { font-size: calc(var(--u) * 2); }
+  .cin-hint-low { font-size: calc(var(--u) * 1.8); padding: 0 calc(var(--u) * 2); bottom: calc(var(--u) * 14.5); }
+  .cin-small { font-size: calc(var(--u) * 1.2); }
+  .cin-pos { min-width: calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.4); }
+  .cin-count { min-width: calc(var(--u) * 3.2); font-size: calc(var(--u) * 1.7); }
+  .cin-root .guest-avatar { width: calc(var(--u) * 6); height: calc(var(--u) * 6); font-size: calc(var(--u) * 2.4); }
+  .cin-root .guest-avatar-compact { width: calc(var(--u) * 2.6); height: calc(var(--u) * 2.6); font-size: calc(var(--u) * 1.2); }
+  .cin-start img { width: calc(var(--u) * 11); height: calc(var(--u) * 17); }
+  .cin-start .muted { max-width: 100%; font-size: calc(var(--u) * 1.8); }
+  .cin-start-actions { flex-direction: column; width: 100%; max-width: 20rem; }
+  .cin-start-actions .button { width: 100%; justify-content: center; }
+  .cin-hud .cin-skip { flex-basis: 100%; min-height: 2.75rem; }
+
+  /* Intro */
+  .cin-intro-line { font-size: calc(var(--u) * 4); letter-spacing: .03em; white-space: nowrap; }
+  .cin-intro-awards { font-size: calc(var(--u) * 2.5); }
+  .cin-intro-date { font-size: calc(var(--u) * 1.8); }
+  .cin-trophy { width: calc(var(--u) * 9); height: calc(var(--u) * 15); }
+  .cin-beams span { height: calc(var(--u) * 5); }
+
+  /* Números */
+  .cin-stat-row { flex-direction: column; gap: calc(var(--u) * 1.4); width: 100%; }
+  .cin-stat { min-width: 0; padding: calc(var(--u) * 1.6) calc(var(--u) * 1.4); }
+  .cin-stat strong { font-size: calc(var(--u) * 7); }
+  .cin-stat span { font-size: calc(var(--u) * 1.4); }
+
+  /* Ranking da casa */
+  .cin-others { top: calc(var(--u) * 13); grid-template-columns: repeat(2, calc(var(--u) * 17)); gap: calc(var(--u) * .8); }
+  .cin-others li { gap: calc(var(--u) * .6); padding: calc(var(--u) * .6) calc(var(--u) * .8); }
+  .cin-others strong { font-size: calc(var(--u) * 1.4); }
+  .cin-podium { inset: calc(var(--u) * 13) 0 calc(var(--u) * 1); gap: calc(var(--u) * .8); padding: 0 calc(var(--u) * 1); }
+  .cin-step { width: calc(var(--u) * 12); gap: calc(var(--u) * .8); }
+  .cin-step-person strong { font-size: calc(var(--u) * 1.8); overflow-wrap: anywhere; }
+  .cin-step-person > span { font-size: calc(var(--u) * 1.2); }
+  .cin-step .guest-avatar { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); font-size: calc(var(--u) * 2.2); }
+  .cin-step-1 .guest-avatar { width: calc(var(--u) * 7); height: calc(var(--u) * 7); font-size: calc(var(--u) * 2.8); }
+  .cin-step-block b { font-size: calc(var(--u) * 3); }
+  .cin-step-block i { font-size: calc(var(--u) * 6); }
+
+  /* Mais votados: uma coluna só */
+  .cin-voted-grid { top: calc(var(--u) * 11); width: calc(100% - var(--u) * 3); grid-template-columns: 1fr !important; gap: calc(var(--u) * .35); }
+  .cin-voted-grid ol { gap: calc(var(--u) * .35); }
+  .cin-voted-grid li { gap: calc(var(--u) * .7); padding: calc(var(--u) * .2) calc(var(--u) * .9); }
+  .cin-voted-grid strong { min-width: calc(var(--u) * 8); max-width: calc(var(--u) * 9); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: calc(var(--u) * 1.4); }
+  .cin-voted-grid .guest-avatar-compact { width: calc(var(--u) * 2.3); height: calc(var(--u) * 2.3); font-size: calc(var(--u) * 1); }
+  .cin-voted-grid .cin-count { font-size: calc(var(--u) * 1.5); }
+
+  /* Temas */
+  .cin-relevance { width: 100%; margin-top: calc(var(--u) * 6); gap: calc(var(--u) * .8); }
+  .cin-relevance-row { gap: calc(var(--u) * 1.4); padding: calc(var(--u) * .9) calc(var(--u) * 1.4); }
+  .cin-relevance-row b { min-width: calc(var(--u) * 4); font-size: calc(var(--u) * 3); }
+  .cin-relevance-row strong { font-size: calc(var(--u) * 1.9); }
+  .cin-relevance-row p span { font-size: calc(var(--u) * 1.3); }
+  .cin-unknown { font-size: calc(var(--u) * 1.8); }
+  .cin-theme-card { width: 100%; margin-top: calc(var(--u) * 5); gap: calc(var(--u) * 1.1); }
+  .cin-theme-title { font-size: calc(var(--u) * 3.1) !important; }
+  .cin-theme-title-small { font-size: calc(var(--u) * 2.5) !important; }
+  .cin-options { gap: calc(var(--u) * .5); }
+  .cin-options li { gap: calc(var(--u) * .8); padding: calc(var(--u) * .35) calc(var(--u) * .9); }
+  .cin-options strong { min-width: calc(var(--u) * 9); max-width: calc(var(--u) * 11); font-size: calc(var(--u) * 1.5); overflow-wrap: anywhere; line-height: 1.1; text-align: left; }
+  .cin-options .guest-avatar-compact { width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); font-size: calc(var(--u) * 1.1); }
+  .cin-theme-foot { font-size: calc(var(--u) * 1.2); }
+
+  /* Queridômetro */
+  .cin-querido-top { min-height: 0; }
+  .cin-querido-card { padding: calc(var(--u) * 2) calc(var(--u) * 3); }
+  .cin-querido-card strong { font-size: calc(var(--u) * 4); }
+  .cin-querido-rank { font-size: calc(var(--u) * 1.2); }
+  .cin-querido-hearts { font-size: calc(var(--u) * 3.6); }
+  .cin-querido-others { font-size: calc(var(--u) * 1.6); }
+  .cin-querido-big { font-size: calc(var(--u) * 6); }
+  .cin-querido-award { margin-top: calc(var(--u) * 2); }
+
+  /* Duelos: lado a lado vira em coluna */
+  .cin-duel { width: 100%; gap: calc(var(--u) * 1.6); margin-top: calc(var(--u) * 4); }
+  .cin-duel-title { font-size: calc(var(--u) * 3.2) !important; }
+  .cin-duel-arena { grid-template-columns: 1fr; gap: calc(var(--u) * 4); }
+  .cin-duel-side { padding: calc(var(--u) * 1.4); }
+  .cin-duel-side strong { font-size: calc(var(--u) * 2.8); }
+  .cin-duel-share { font-size: calc(var(--u) * 4.4); }
+  .cin-vs { font-size: calc(var(--u) * 4.4); }
+
+  /* Final */
+  .cin-finale-title { font-size: calc(var(--u) * 5.2); letter-spacing: .02em; white-space: nowrap; }
+  .cin-finish { font-size: calc(var(--u) * 1.8); padding: .9rem 1.6rem; }
+}
+
+/* Celular deitado: a altura é curta, então os controles aparecem só ao tocar. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .cin-scene { inset: 0 0 calc(var(--u) * 2); }
+  .cin-hud { opacity: 0; pointer-events: none; grid-template-columns: 1fr; padding: .4rem .8rem .5rem; }
+  .cin-hud-on .cin-hud { opacity: 1; pointer-events: auto; }
+  .cin-controls { flex-wrap: nowrap; gap: .4rem; }
+  .cin-controls button { min-height: 2.4rem; }
+  .cin-controls .cin-skip { font-size: .75rem; white-space: nowrap; }
+}
