@@ -72,8 +72,7 @@ export type GuestProfile = {
   id: string;
   name: string;
   photoId: string | null;
-  likeCount: number;
-  liked: boolean;
+  slapCount: number;
   canSeed: boolean;
 };
 

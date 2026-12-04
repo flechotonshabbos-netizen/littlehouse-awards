@@ -3,6 +3,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { sessionDigest } from '@/lib/digests';
+import type { GuestSlapCount, GuestSlapResult } from '@/lib/guest-slaps';
 import type { Dashboard, GuestList, GuestResults, OrganizerAccess, OrganizerPreview, OrganizerTheme, PublicSchedule, RelevanceVote } from '@/lib/types';
 
 export const sessionCookie = 'littlehouse_session';
@@ -29,9 +30,9 @@ type Rpc = {
     args: { p_session_hash: string; p_target: string | null; p_unlock_hash: string | null; p_photo_id: string | null };
     result: { status: 'ok'; previousPhotoId: string | null } | { status: 'unauthorized' | 'claimed' | 'missing' };
   };
-  awards_set_photo_like: {
-    args: { p_session_hash: string; p_photo_id: string; p_liked: boolean };
-    result: 'ok' | 'unauthorized' | 'invalid' | 'stale';
+  awards_send_guest_slaps: {
+    args: { p_session_hash: string; p_viewer_id: string; p_batch_id: string; p_taps: GuestSlapCount[] };
+    result: GuestSlapResult;
   };
   awards_tutorial_seen: { args: { p_session_hash: string }; result: boolean | null };
   awards_mark_tutorial_seen: { args: { p_session_hash: string }; result: boolean };

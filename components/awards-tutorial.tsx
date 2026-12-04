@@ -8,7 +8,7 @@ import type { Dashboard } from '@/lib/types';
 const guestStep = {
   id: 'tutorial-guests',
   title: 'Convidados',
-  description: 'Abra a lista para editar seu nome e sua foto de perfil ou curtir as fotos dos seus amigos.',
+  description: 'Abra a lista para editar seu perfil. Toque no ícone de mão para dar tapas anônimos nos amigos. Cada perfil mostra o total recebido.',
 };
 
 const votingSteps = [

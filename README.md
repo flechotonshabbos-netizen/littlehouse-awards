@@ -36,6 +36,8 @@ Na aba **Resultados**, os convidados podem simular a revelação com os temas at
 
 Em **Fotos iniciais**, Robert pode atribuir uma imagem a cada convidado até que ele escolha a própria foto ou passe a usar as iniciais. Na página **Convidados**, cada pessoa pode alterar o próprio nome de exibição e a própria foto. As listas de indicados e vencedores exibem o nome atualizado, e as senhas dos convites continuam valendo. O tutorial aparece uma vez por conta e pode ser reaberto com **Ver tutorial**.
 
+Em **Convidados**, o botão **Dar tapa** permite tocar quantas vezes quiser nos perfis dos amigos. Cada cartão mostra o total confirmado. A aba envia até 20 tapas por lote, com pelo menos três segundos entre envios. O banco soma os totais por perfil e guarda apenas o identificador temporário do lote para evitar duplicações em caso de falha.
+
 Para um ambiente Supabase novo, crie no Storage o bucket privado `awards-avatars`, limitado a `image/webp` e 1 MB por objeto. A aplicação aceita JPG, PNG e WebP de até 3 MB e grava a versão quadrada em WebP pelo servidor.
 
 ## MCP do Supabase no Codex
@@ -56,6 +58,8 @@ Autorize o projeto no navegador. Se o fluxo OAuth ainda estiver pendente, rode `
 3. Rode `pnpm dlx vercel --prod`. Verifique o endereço de produção em uma janela anônima, usando uma senha de teste ou sua própria senha, e compartilhe o link de produção com os convidados.
 
 A página de entrada está disponível no link de produção. A senha individual libera o conteúdo da premiação. [Deploy Next.js na Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) · [Variáveis na Vercel](https://vercel.com/docs/environment-variables)
+
+Para publicar os tapas, aplique primeiro a migração do banco. No Firewall da Vercel, limite `POST /awards/convidados/tapas` a 400 requisições por minuto por IP, com janela fixa e resposta `429`. Confira o volume de requisições e respostas `429` no Firewall após a publicação. [Rate limiting na Vercel](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
 
 ## Verificação local
 

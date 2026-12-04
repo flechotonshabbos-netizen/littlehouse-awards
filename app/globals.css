@@ -565,9 +565,12 @@ svg { flex-shrink: 0; }
 .guest-avatar img, .avatar-preview { object-fit: cover; }
 .guest-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .guest-avatar-compact { width: 2rem; height: 2rem; font-size: 1rem; }
-.guest-like { margin-top: auto; }
-.guest-like .button[aria-pressed='true'] { background: #362510; border-color: #967142; }
-.avatar-form, .avatar-success, .guest-photo-editor .feedback, .guest-like .feedback { margin-top: .65rem; }
+.guest-slap { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .75rem; margin-top: auto; }
+.guest-slap .button svg { color: var(--gold-bright); }
+.guest-slap-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .45rem; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.guest-slap-pending { color: var(--gold-bright); }
+.guest-slap-status:not(:empty) { margin-top: .35rem; }
+.avatar-form, .avatar-success, .guest-photo-editor .feedback { margin-top: .65rem; }
 .avatar-form { display: grid; gap: .5rem; }
 .avatar-form label, .avatar-form input[type='file'] { font-size: .875rem; }
 .avatar-form input[type='file'] { width: 100%; min-width: 0; color: var(--muted); }

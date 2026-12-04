@@ -1,12 +1,10 @@
 'use client';
 
-import { Heart, ImagePlus } from 'lucide-react';
+import { ImagePlus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
-import { setGuestPhotoLike } from '@/app/awards/convidados/actions';
 import { avatarMaxBytes, avatarMimeTypes, guestPhotoPath, organizerPhotosPath } from '@/lib/guest-photos';
-import type { ActionState } from '@/lib/types';
 
 export function GuestPhotoEditor({ guestId, hasPhoto }: { guestId?: string; hasPhoto: boolean }) {
   const router = useRouter();
@@ -101,23 +99,5 @@ export function GuestPhotoEditor({ guestId, hasPhoto }: { guestId?: string; hasP
       )}
       {feedback && <p className={feedback.error ? 'feedback' : 'avatar-success'} role={feedback.error ? 'alert' : 'status'}>{feedback.message}</p>}
     </div>
-  );
-}
-
-export function GuestPhotoLike({ name, photoId, liked, count }: { name: string; photoId: string; liked: boolean; count: number }) {
-  const initial: ActionState = {};
-  const [state, action, pending] = useActionState(setGuestPhotoLike, initial);
-
-  return (
-    <form action={action} className="guest-like">
-      <input type="hidden" name="photoId" value={photoId} />
-      <input type="hidden" name="liked" value={String(!liked)} />
-      <button className="button button-outline" type="submit" disabled={pending}
-        aria-pressed={liked} aria-label={(liked ? 'Descurtir foto de ' : 'Curtir foto de ') + name}>
-        <Heart size={17} aria-hidden="true" fill={liked ? 'currentColor' : 'none'} />
-        <span>{count} {count === 1 ? 'curtida' : 'curtidas'}</span>
-      </button>
-      {state.error && <p className="feedback" role="alert">{state.error}</p>}
-    </form>
   );
 }

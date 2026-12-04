@@ -3,6 +3,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import sharp from 'sharp';
+import { isAwardsSameOrigin } from '@/lib/awards-request';
 import { callAwards, getAwardsClient, getSessionHash } from '@/lib/backend';
 import {
   avatarMaxBytes, avatarMimeTypes, guestsPath, guestIdPattern, organizerPhotosPath,
@@ -46,10 +47,7 @@ function fail(error: string, status: number) {
 }
 
 export async function handleAvatarUpload(request: Request, admin = false) {
-  const url = new URL(request.url);
-  const host = request.headers.get('host') ?? url.host;
-  const protocol = process.env.VERCEL === '1' ? 'https:' : url.protocol;
-  if (request.headers.get('origin') !== protocol + '//' + host) {
+  if (!isAwardsSameOrigin(request)) {
     return fail('Envie a foto a partir da página do Awards.', 403);
   }
 
