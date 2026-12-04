@@ -1,14 +1,14 @@
 import { Clock3, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { AwardsTutorial } from '@/components/awards-tutorial';
 import { Countdown } from '@/components/countdown';
 import { GoldParticles } from '@/components/gold-particles';
+import { ResultsCinema } from '@/components/cinema/results-cinema';
 import { ResultsView } from '@/components/results-view';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
 import { resultsPath } from '@/lib/awards-paths';
 import { callAwards, getSessionHash } from '@/lib/backend';
-import { formatScheduleTime } from '@/lib/schedule';
+import { formatCeremonyDate, formatScheduleTime } from '@/lib/schedule';
 import { simulateResults } from './actions';
 
 export const dynamic = 'force-dynamic';
@@ -27,8 +27,6 @@ export default async function GuestResultsPage({ searchParams }: {
 
   const duels = dashboard.mode === 'locked' ? [] : (await callAwards('awards_duels', { p_session_hash: session }).catch(() => null))?.duels ?? [];
   const queridometro = dashboard.mode === 'locked' ? [] : (await callAwards('awards_queridometro_totals', { p_session_hash: session }).catch(() => null)) ?? [];
-  const tutorialSeen = dashboard.mode === 'revealed'
-    && await callAwards('awards_tutorial_seen', { p_session_hash: session });
   const revealTime = <time dateTime={dashboard.revealAt}>{formatScheduleTime(dashboard.revealAt)}</time>;
 
   return (
@@ -65,12 +63,14 @@ export default async function GuestResultsPage({ searchParams }: {
             <ResultsView dashboard={dashboard} simulated duels={duels} queridometro={queridometro} />
           </>
         )}
-        {dashboard.mode === 'revealed' && <ResultsView dashboard={dashboard} duels={duels} queridometro={queridometro} />}
+        {dashboard.mode === 'revealed' && (
+          <ResultsCinema dashboard={dashboard} duels={duels} queridometro={queridometro}
+            ceremonyLabel={formatCeremonyDate(dashboard.ceremonyDate)}>
+            <ResultsView dashboard={dashboard} duels={duels} queridometro={queridometro} />
+          </ResultsCinema>
+        )}
       </main>
       <SiteFooter revealAt={dashboard.revealAt} />
-      {dashboard.mode === 'revealed' && (
-        <AwardsTutorial viewerId={dashboard.viewer.id} seen={Boolean(tutorialSeen)} phase="revealed" />
-      )}
     </div>
   );
 }
