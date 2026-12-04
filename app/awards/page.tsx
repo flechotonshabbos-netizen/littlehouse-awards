@@ -1,11 +1,11 @@
 import { Clock3, Trophy } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { AwardsTutorial } from '@/components/awards-tutorial';
-import { ThemeVote } from '@/components/ballots';
 import { Countdown } from '@/components/countdown';
 import { GoldParticles } from '@/components/gold-particles';
 import { HeroTitle } from '@/components/site-motion';
 import { SiteFooter, SiteHeader } from '@/components/site-shell';
+import { ThemeList } from '@/components/theme-list';
 import { ThemeComposer } from '@/components/theme-composer';
 import { resultsPath } from '@/lib/awards-paths';
 import { callAwards, getSessionHash } from '@/lib/backend';
@@ -44,11 +44,7 @@ function BallotView({ dashboard }: { dashboard: Ballot }) {
           {open && <ThemeComposer participants={dashboard.nominees} />}
         </div>
         {dashboard.themes.length ? (
-          <div className="theme-grid">
-            {dashboard.themes.map((theme, index) => (
-              <ThemeVote key={theme.id} theme={theme} open={open} order={index % 4} participants={dashboard.nominees} />
-            ))}
-          </div>
+          <ThemeList themes={dashboard.themes} open={open} participants={dashboard.nominees} />
         ) : (
           <div className="empty-state">
             <div className="section-icon"><Trophy size={24} strokeWidth={1.5} aria-hidden="true" /></div>

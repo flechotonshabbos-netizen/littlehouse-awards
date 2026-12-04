@@ -391,6 +391,7 @@ svg { flex-shrink: 0; }
   border-radius: .35rem;
 }
 
+.theme-sort { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
 .theme-card { min-width: 0; padding: 1.2rem; }
 .theme-card h3, .empty-state h3 { font: 600 1.85rem/1.1 var(--serif); }
