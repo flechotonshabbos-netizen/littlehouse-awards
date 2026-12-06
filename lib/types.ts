@@ -94,6 +94,7 @@ export type ThemeSocial = {
   comments: { id: string; body: string; createdAt: string; mine: boolean }[];
   reactions: Partial<Record<ReactionId, number>>;
   myReactions: ReactionId[];
+  pending?: number;
 };
 export type ThemeSocialData = { viewerId: string; themes: Record<string, ThemeSocial> };
 

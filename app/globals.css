@@ -956,6 +956,7 @@ svg { flex-shrink: 0; }
 
 /* Tema do dia */
 .theme-of-day { border-color: var(--gold); box-shadow: 0 0 1.6rem #e4b67024; }
+.theme-pending { margin: .5rem 0 0; color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
 .theme-of-day-badge { display: inline-flex; align-items: center; gap: .35rem; margin-bottom: .4rem; color: var(--gold-bright); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .theme-of-day-banner {
   display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; padding: .85rem 1.1rem;

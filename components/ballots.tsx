@@ -22,6 +22,11 @@ export function ThemeVote({ theme, open, order, participants, social, featured =
       </div>
       {theme.description && <p className="theme-description">{theme.description}</p>}
       <ThemeChoice key={voted?.id ?? 'unvoted'} id={theme.id} title={theme.title} options={theme.options} voted={voted} open={open} />
+      {open && social?.pending !== undefined && (
+        <p className="theme-pending">
+          {social.pending <= 0 ? 'Todos já votaram' : social.pending === 1 ? 'Falta 1 pessoa votar' : `Faltam ${social.pending} pessoas votarem`}
+        </p>
+      )}
       {nominees.length > 0 && (
         <ul className="theme-nominees" aria-label="Convidados indicados">
           {nominees.map((nominee) => (
