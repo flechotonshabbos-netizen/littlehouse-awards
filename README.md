@@ -4,7 +4,7 @@ Premiação privada para os 17 convidados do Little House. Cada pessoa entra com
 
 Quem cria um tema pode incluir uma descrição opcional de até 500 caracteres e completar a votação com opções de texto livre. Todos os convidados começam selecionados. O autor pode desmarcar nomes individualmente ou limpar a seleção. Cada tema precisa ter de 2 a 20 opções no total.
 
-O horário inicial de encerramento é **19 de dezembro de 2026, às 10h**, e o da revelação é **11h** no mesmo dia, no horário de Fortaleza. A data inicial da cerimônia é **19 de dezembro de 2026**. O site carrega essas datas do Supabase.
+O horário inicial de encerramento é **27 de dezembro de 2026, às 10h**, e o da revelação é **11h** no mesmo dia, no horário de Fortaleza. A data da cerimônia é **27 de dezembro de 2026** (definida pela migração `202612150001_schedule_day_27.sql`). O site carrega essas datas do Supabase.
 
 ## Configuração do Supabase
 
