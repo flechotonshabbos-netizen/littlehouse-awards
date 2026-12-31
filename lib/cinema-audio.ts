@@ -244,4 +244,169 @@ export class CinemaAudio {
       this.out(gain, 0.35);
     }
   }
+  // ---- Efeitos do Queridômetro e das Ações da casa (curtos, sem crescendo).
+
+  private tone(type: OscillatorType, from: number, to: number, start: number, length: number, peak: number, wet = 0.25) {
+    const ctx = this.ctx!;
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.setValueAtTime(from, start);
+    if (to !== from) osc.frequency.exponentialRampToValueAtTime(to, start + length);
+    const gain = ctx.createGain();
+    this.envelope(gain, start, 0.004, length * 0.2, length * 0.8, peak);
+    osc.connect(gain);
+    osc.start(start);
+    osc.stop(start + length + 0.1);
+    this.out(gain, wet);
+  }
+
+  private hiss(start: number, length: number, peak: number, type: BiquadFilterType, frequency: number, q = 0.8, wet = 0.2) {
+    const ctx = this.ctx!;
+    const filter = ctx.createBiquadFilter();
+    filter.type = type;
+    filter.frequency.value = frequency;
+    filter.Q.value = q;
+    const gain = ctx.createGain();
+    this.envelope(gain, start, 0.002, length * 0.15, length * 0.85, peak);
+    this.noiseSource(start, length + 0.05).connect(filter).connect(gain);
+    this.out(gain, wet);
+  }
+
+  heartbeat(volume = 0.8) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.tone('sine', 90, 42, now, 0.22, volume, 0.15);
+    this.tone('sine', 80, 38, now + 0.24, 0.26, volume * 0.75, 0.15);
+  }
+
+  slap(power = 1) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.hiss(now, 0.09, 0.9 * power, 'highpass', 1400, 0.7, 0.35);
+    this.hiss(now, 0.16, 0.5 * power, 'bandpass', 2400, 1.2, 0.3);
+    this.tone('sine', 220, 90, now, 0.12, 0.45 * power, 0.2);
+  }
+
+  kiss() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // "Smack": estalo curto com um sopro que desce.
+    this.hiss(now, 0.05, 0.5, 'bandpass', 3200, 2.5, 0.2);
+    this.tone('sine', 1500, 520, now + 0.03, 0.18, 0.18, 0.4);
+  }
+
+  boing() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.5);
+    const wobble = ctx.createOscillator();
+    wobble.frequency.value = 14;
+    const depth = ctx.createGain();
+    depth.gain.value = 30;
+    wobble.connect(depth).connect(osc.frequency);
+    const gain = ctx.createGain();
+    this.envelope(gain, now, 0.005, 0.05, 0.5, 0.35);
+    osc.connect(gain);
+    osc.start(now); wobble.start(now);
+    osc.stop(now + 0.65); wobble.stop(now + 0.65);
+    this.out(gain, 0.25);
+  }
+
+  beep(length = 0.7) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = 1000;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.01);
+    gain.gain.setValueAtTime(0.22, now + length);
+    gain.gain.linearRampToValueAtTime(0.0001, now + length + 0.02);
+    osc.connect(gain);
+    osc.start(now);
+    osc.stop(now + length + 0.05);
+    this.out(gain, 0);
+  }
+
+  snakeHiss() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.hiss(ctx.currentTime, 0.9, 0.22, 'highpass', 5200, 0.6, 0.25);
+  }
+
+  crunch() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (let index = 0; index < 7; index += 1) {
+      this.hiss(now + index * 0.035 + Math.random() * 0.02, 0.04, 0.35, 'bandpass', 1800 + Math.random() * 2400, 1.5, 0.1);
+    }
+  }
+
+  explosion() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.impact(1.6);
+    this.hiss(now, 1.6, 0.8, 'lowpass', 900, 0.5, 0.6);
+  }
+
+  gross() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Gorgolejo: tom grave com vibrato forte e ruído abafado.
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(140, now);
+    osc.frequency.exponentialRampToValueAtTime(70, now + 0.7);
+    const wobble = ctx.createOscillator();
+    wobble.frequency.value = 18;
+    const depth = ctx.createGain();
+    depth.gain.value = 40;
+    wobble.connect(depth).connect(osc.frequency);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 700;
+    const gain = ctx.createGain();
+    this.envelope(gain, now, 0.02, 0.3, 0.45, 0.22);
+    osc.connect(filter).connect(gain);
+    osc.start(now); wobble.start(now);
+    osc.stop(now + 0.85); wobble.stop(now + 0.85);
+    this.out(gain, 0.2);
+    this.hiss(now + 0.1, 0.5, 0.25, 'lowpass', 500, 0.7, 0.2);
+  }
+
+  shatter() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.hiss(now, 0.25, 0.6, 'highpass', 3000, 0.8, 0.5);
+    for (let index = 0; index < 6; index += 1) {
+      this.tone('sine', 2400 + Math.random() * 2600, 1800, now + Math.random() * 0.25, 0.2, 0.06, 0.6);
+    }
+  }
+
+  shutter() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.hiss(now, 0.03, 0.6, 'highpass', 2500, 0.7, 0.1);
+    this.hiss(now + 0.09, 0.05, 0.45, 'bandpass', 1600, 1.4, 0.1);
+  }
+
+  swish() {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    this.hiss(ctx.currentTime, 0.22, 0.35, 'bandpass', 2000, 1.1, 0.2);
+  }
 }

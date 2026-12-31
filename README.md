@@ -8,6 +8,8 @@ O horário inicial de encerramento é **27 de dezembro de 2026, às 10h**, e o d
 
 ## Configuração do Supabase
 
+> O plano gratuito do Supabase pausa o projeto depois de alguns dias sem uso. Quando isso acontece, o login mostra "O site está temporariamente indisponível". Para voltar, abra o projeto no dashboard do Supabase e clique em **Restore project**. Os dados são mantidos.
+
 1. Crie um projeto exclusivo em [supabase.com/dashboard](https://supabase.com/dashboard). Em **Connect**, copie a URL do projeto e, em **Settings → API Keys**, obtenha a chave secreta de servidor. A chave `service_role` do Supabase local também funciona.
 2. No terminal, instale as dependências com Node.js 24 e pnpm 10. Autentique a CLI do Supabase, confira as migrações pendentes e aplique-as ao projeto pelo identificador público.
 
@@ -42,7 +44,22 @@ Na home, cada tema tem reações com emoji e comentários expansíveis (só apar
 
 ### Apresentação dos resultados
 
-No dia da revelação, **Resultados** abre uma apresentação em tela cheia, pensada para projeção, com cenas em sequência (abertura, números da noite, Ranking da casa, Convidados mais votados, temas, Queridômetro, duelos e encerramento), contadores crescentes, fogos, confete e efeitos sonoros. O botão **Pular** só habilita depois do Ranking da casa e dos Convidados mais votados; depois disso, quem já assistiu pode ir direto aos resultados. Atalhos: Espaço pausa, → e ← trocam de cena (após liberar), F tela cheia, M muda o som. Quem prefere menos movimento recebe uma versão simplificada.
+No dia da revelação, **Resultados** abre uma apresentação em tela cheia, pensada para projeção, com cenas em sequência (abertura, números da noite, Ranking da casa, Convidados mais votados, temas, Queridômetro, Ações da casa, duelos e encerramento), contadores crescentes, fogos, confete e efeitos sonoros. O botão **Pular** só habilita depois do Ranking da casa e dos Convidados mais votados; depois disso, quem já assistiu pode ir direto aos resultados. Atalhos: Espaço pausa, → e ← trocam de cena (após liberar), F tela cheia, M muda o som. Quem prefere menos movimento recebe uma versão simplificada.
+
+O Queridômetro ocupa cinco cenas:
+- os totais dos 8 emojis;
+- a corrida dos corações dia a dia;
+- o pódio dos mais amados e o saldo "mais amado × mais odiado";
+- um prêmio por emoji, com efeito próprio para cada um;
+- o quadro completo.
+
+As **Ações da casa** mostram:
+- os totais de tapas, dedos do meio, beijos, chutes e abraços;
+- quem mais recebeu cada ação;
+- a foto mais curtida;
+- o ranking dos mais visados.
+
+Esses dados vêm da RPC `awards_cinema_social` (migração `202612310001_cinema_social.sql`), sempre agregados e anônimos.
 
 Antes do dia, só o Robert vê a apresentação, em **Organização → Simulação** (com os temas atuais e votos fictícios; há um "Modo ensaio" para liberar o pular). Só há efeitos sonoros pontuais, sintetizados no navegador: sem trilha de fundo e sem sons crescentes. A apresentação se adapta ao celular em pé.
 

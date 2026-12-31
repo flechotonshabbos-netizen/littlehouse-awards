@@ -6,14 +6,16 @@ import { OptionLabel } from '@/components/option-label';
 import { HeroTitle, ResultsLights, Reveal } from '@/components/site-motion';
 import { formatCeremonyDate } from '@/lib/schedule';
 import { DuelResult } from '@/components/duel-card';
+import { guestActions } from '@/lib/guest-slaps';
 import { queridometroOptions } from '@/lib/types';
-import type { AwardsResults, Duel, QueridometroTotal, ThemeResult } from '@/lib/types';
+import type { AwardsResults, CinemaSocial, Duel, QueridometroTotal, ThemeResult } from '@/lib/types';
 
 type ResultsViewProps = {
   dashboard: Omit<AwardsResults, 'ceremonyDate'> & { ceremonyDate?: string };
   simulated?: boolean;
   duels?: Duel[];
   queridometro?: QueridometroTotal[];
+  social?: CinemaSocial | null;
 };
 
 const podiumPositions = [1, 2, 3] as const;
@@ -91,7 +93,14 @@ function ThemeResults({ theme, order }: { theme: ThemeResult; order: number }) {
   );
 }
 
-export function ResultsView({ dashboard, simulated = false, duels = [], queridometro = [] }: ResultsViewProps) {
+function actionTotal(guest: CinemaSocial['guests'][number]) {
+  return guestActions.reduce((sum, { id }) => sum + (guest.actionCounts[id] ?? 0), 0);
+}
+
+export function ResultsView({ dashboard, simulated = false, duels = [], queridometro = [], social = null }: ResultsViewProps) {
+  const targets = (social?.guests ?? [])
+    .filter((guest) => actionTotal(guest) > 0 || guest.likeCount > 0)
+    .sort((a, b) => actionTotal(b) - actionTotal(a) || b.likeCount - a.likeCount || a.name.localeCompare(b.name, 'pt-BR'));
   return (
     <>
       <ResultsLights />
@@ -182,6 +191,34 @@ export function ResultsView({ dashboard, simulated = false, duels = [], queridom
                   {queridometroOptions.filter(({ id }) => guest.counts[id]).map(({ id, emoji, label }) => (
                     <li key={id}><span aria-hidden="true">{emoji}</span><span className="sr-only">{label}</span> {guest.counts[id]}</li>
                   ))}
+                </ul>
+              </Reveal>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {targets.length > 0 && (
+        <section className="dashboard-section" aria-labelledby="actions-title">
+          <div className="section-heading">
+            <div>
+              <h2 id="actions-title">Ações da casa</h2>
+              <p className="muted">Tapas, dedos do meio, beijos, chutes, abraços e curtidas na foto que cada convidado recebeu. Tudo anônimo.</p>
+            </div>
+          </div>
+          <ol className="queridometro-board" role="list">
+            {targets.map((guest, index) => (
+              <Reveal as="li" key={guest.id} className="theme-card queridometro-card" order={index % 4}>
+                <div className="queridometro-person">
+                  <span className="rank-position">{index + 1}º</span>
+                  <GuestAvatar name={guest.name} photoId={guest.photoId} compact />
+                  <strong>{guest.name}</strong>
+                </div>
+                <ul className="queridometro-counts" aria-label={'Ações recebidas por ' + guest.name}>
+                  {guestActions.filter(({ id }) => guest.actionCounts[id]).map(({ id, emoji, many }) => (
+                    <li key={id}><span aria-hidden="true">{emoji}</span><span className="sr-only">{many}</span> {guest.actionCounts[id]}</li>
+                  ))}
+                  {guest.likeCount > 0 && <li><span aria-hidden="true">📸</span><span className="sr-only">curtidas na foto</span> {guest.likeCount}</li>}
                 </ul>
               </Reveal>
             ))}

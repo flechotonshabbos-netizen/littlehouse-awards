@@ -140,6 +140,22 @@ export class FxEngine {
     }
   }
 
+  // Explosão radial de emojis a partir de um ponto (fração da tela).
+  emojiBurst(fx: number, fy: number, emojis: string[], count = 18, power = 1) {
+    if (!this.enabled || !emojis.length) return;
+    const x = fx * this.width;
+    const y = fy * this.height;
+    for (let index = 0; index < count; index += 1) {
+      const angle = (index / count) * Math.PI * 2 + Math.random() * 0.4;
+      const speed = (4 + Math.random() * 7) * power;
+      this.add({
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2, life: 0, max: 1.6 + Math.random() * 0.8,
+        size: 26 + Math.random() * 30, color: '#fff', gravity: 0.12, drag: 0.975, shape: 'emoji',
+        spin: (Math.random() - 0.5) * 0.12, angle: Math.random() * 6, text: emojis[index % emojis.length],
+      });
+    }
+  }
+
   shake(power = 1) {
     if (this.enabled) this.onShake(power);
   }
@@ -229,6 +245,8 @@ export class FxEngine {
         ctx.save();
         ctx.translate(particle.x, particle.y);
         ctx.rotate(particle.angle * 0.3);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         ctx.fillText(particle.text ?? '', 0, 0);
         ctx.restore();
         ctx.globalCompositeOperation = 'lighter';

@@ -7,11 +7,17 @@ import type { ReactNode } from 'react';
 import './cinema.css';
 import { makeProgress, SceneProvider } from '@/components/cinema/scene-context';
 import type { SceneApi } from '@/components/cinema/scene-context';
+import { ActionsBoardScene } from '@/components/cinema/scenes/actions-board-scene';
+import { ActionsScene } from '@/components/cinema/scenes/actions-scene';
 import { DuelsScene } from '@/components/cinema/scenes/duels-scene';
+import { EmojiAwardsScene } from '@/components/cinema/scenes/emoji-awards-scene';
 import { FinaleScene } from '@/components/cinema/scenes/finale-scene';
+import { HeartRaceScene } from '@/components/cinema/scenes/heart-race-scene';
 import { HouseScene } from '@/components/cinema/scenes/house-scene';
 import { IntroScene } from '@/components/cinema/scenes/intro-scene';
 import { MostVotedScene } from '@/components/cinema/scenes/most-voted-scene';
+import { QueridoBoardScene } from '@/components/cinema/scenes/querido-board-scene';
+import { QueridoPodiumScene } from '@/components/cinema/scenes/querido-podium-scene';
 import { QueridometroScene } from '@/components/cinema/scenes/queridometro-scene';
 import { StatsScene } from '@/components/cinema/scenes/stats-scene';
 import { ThemesScene } from '@/components/cinema/scenes/themes-scene';
@@ -20,7 +26,7 @@ import { FxEngine } from '@/lib/cinema-fx';
 import { clamp01 } from '@/lib/cinema-math';
 import { buildScenes } from '@/lib/cinema-timeline';
 import type { CinemaData, SceneId } from '@/lib/cinema-timeline';
-import type { AwardsResults, Duel, QueridometroTotal } from '@/lib/types';
+import type { AwardsResults, CinemaSocial, Duel, QueridometroTotal } from '@/lib/types';
 
 const unlockKey = 'littlehouse-cinema-unlocked-v1';
 const sceneViews: Record<SceneId, () => ReactNode> = {
@@ -30,6 +36,12 @@ const sceneViews: Record<SceneId, () => ReactNode> = {
   mostVoted: () => <MostVotedScene />,
   themes: () => <ThemesScene />,
   queridometro: () => <QueridometroScene />,
+  heartRace: () => <HeartRaceScene />,
+  queridoPodium: () => <QueridoPodiumScene />,
+  emojiAwards: () => <EmojiAwardsScene />,
+  queridoBoard: () => <QueridoBoardScene />,
+  actions: () => <ActionsScene />,
+  actionsBoard: () => <ActionsBoardScene />,
   duels: () => <DuelsScene />,
   finale: () => <FinaleScene />,
 };
@@ -38,17 +50,18 @@ type Props = {
   dashboard: Pick<AwardsResults, 'ranking' | 'mostVoted' | 'results'>;
   duels?: Duel[];
   queridometro?: QueridometroTotal[];
+  social?: CinemaSocial | null;
   ceremonyLabel?: string;
   simulated?: boolean;
   children: ReactNode;
 };
 
-export function ResultsCinema({ dashboard, duels = [], queridometro = [], ceremonyLabel, simulated = false, children }: Props) {
+export function ResultsCinema({ dashboard, duels = [], queridometro = [], social = null, ceremonyLabel, simulated = false, children }: Props) {
   const reduced = useReducedMotion() ?? false;
   const data = useMemo<CinemaData>(() => ({
     ranking: dashboard.ranking, mostVoted: dashboard.mostVoted, results: dashboard.results,
-    duels, queridometro, ceremonyLabel, simulated,
-  }), [dashboard, duels, queridometro, ceremonyLabel, simulated]);
+    duels, queridometro, social, ceremonyLabel, simulated,
+  }), [dashboard, duels, queridometro, social, ceremonyLabel, simulated]);
   const scenes = useMemo(() => buildScenes(data), [data]);
   const lastRequired = scenes.findIndex((scene) => scene.id === 'mostVoted');
 

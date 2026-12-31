@@ -27,6 +27,8 @@ export default async function GuestResultsPage({ searchParams }: {
 
   const duels = dashboard.mode === 'locked' ? [] : (await callAwards('awards_duels', { p_session_hash: session }).catch(() => null))?.duels ?? [];
   const queridometro = dashboard.mode === 'locked' ? [] : (await callAwards('awards_queridometro_totals', { p_session_hash: session }).catch(() => null)) ?? [];
+  // Histórico do Queridômetro e ações da casa: complementares, a apresentação segue sem eles.
+  const social = dashboard.mode === 'revealed' ? await callAwards('awards_cinema_social', { p_session_hash: session }).catch(() => null) : null;
   const revealTime = <time dateTime={dashboard.revealAt}>{formatScheduleTime(dashboard.revealAt)}</time>;
 
   return (
@@ -64,9 +66,9 @@ export default async function GuestResultsPage({ searchParams }: {
           </>
         )}
         {dashboard.mode === 'revealed' && (
-          <ResultsCinema dashboard={dashboard} duels={duels} queridometro={queridometro}
+          <ResultsCinema dashboard={dashboard} duels={duels} queridometro={queridometro} social={social}
             ceremonyLabel={formatCeremonyDate(dashboard.ceremonyDate)}>
-            <ResultsView dashboard={dashboard} duels={duels} queridometro={queridometro} />
+            <ResultsView dashboard={dashboard} duels={duels} queridometro={queridometro} social={social} />
           </ResultsCinema>
         )}
       </main>

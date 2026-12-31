@@ -17,9 +17,10 @@ export default async function OrganizerPreviewPage() {
   const preview = await callAwards('awards_organizer_preview', { p_session_hash: session, p_unlock_hash: unlock });
   if (!preview) redirect(organizerPath);
 
-  const [duels, queridometro] = await Promise.all([
+  const [duels, queridometro, social] = await Promise.all([
     callAwards('awards_duels', { p_session_hash: session }).catch(() => null),
     callAwards('awards_queridometro_totals', { p_session_hash: session }).catch(() => null),
+    callAwards('awards_cinema_social', { p_session_hash: session }).catch(() => null),
   ]);
 
   return (
@@ -32,9 +33,9 @@ export default async function OrganizerPreviewPage() {
           <p className="muted">Prévia com os temas atuais e votos fictícios.</p>
           <Link href={organizerPath} className="button button-quiet">Voltar para Organização</Link>
         </aside>
-        <ResultsCinema dashboard={preview} duels={duels?.duels ?? []} queridometro={queridometro ?? []}
+        <ResultsCinema dashboard={preview} duels={duels?.duels ?? []} queridometro={queridometro ?? []} social={social}
           ceremonyLabel={formatCeremonyDate(preview.ceremonyDate)} simulated>
-          <ResultsView dashboard={preview} simulated duels={duels?.duels ?? []} queridometro={queridometro ?? []} />
+          <ResultsView dashboard={preview} simulated duels={duels?.duels ?? []} queridometro={queridometro ?? []} social={social} />
         </ResultsCinema>
       </main>
       <SiteFooter revealAt={preview.revealAt} />

@@ -141,6 +141,21 @@ export type QueridometroGuest = {
   counts: Partial<Record<QueridometroEmoji, number>>;
 };
 export type QueridometroTotal = Omit<QueridometroGuest, 'mine'>;
+
+// Dados agregados da apresentação: histórico do Queridômetro por dia e ações recebidas.
+export type QueridometroDay = {
+  day: string;
+  givers: number;
+  counts: Record<string, Partial<Record<QueridometroEmoji, number>> | undefined> | null;
+};
+export type CinemaGuest = {
+  id: string;
+  name: string;
+  photoId: string | null;
+  actionCounts: Partial<Record<GuestAction, number>>;
+  likeCount: number;
+};
+export type CinemaSocial = { days: QueridometroDay[]; guests: CinemaGuest[] };
 export type Queridometro = {
   viewer: DashboardBase['viewer'];
   today: string;
