@@ -5,7 +5,6 @@ import { callAwards, getSessionHash } from '@/lib/backend';
 export const runtime = 'nodejs';
 
 // Música de fundo da apresentação: só para convidados com sessão válida.
-// O arquivo fica fora do repositório (media/*.mp3 no .gitignore) e entra apenas no deploy.
 const musicPath = path.join(process.cwd(), 'media', 'musica-cerimonia.mp3');
 let cached: Buffer | null = null;
 

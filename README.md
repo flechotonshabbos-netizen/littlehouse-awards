@@ -61,7 +61,7 @@ As **Ações da casa** mostram:
 
 Esses dados vêm da RPC `awards_cinema_social` (migração `202612310001_cinema_social.sql`), sempre agregados e anônimos.
 
-Antes do dia, só o Robert vê a apresentação, em **Organização → Simulação** (com os temas atuais e votos fictícios; há um "Modo ensaio" para liberar o pular). A apresentação tem música de fundo em loop, que abaixa sozinha em cada revelação de resultado. Os efeitos sonoros são sintetizados no navegador, sem sons crescentes. O mp3 fica em `media/musica-cerimonia.mp3`, fora do repositório (está no `.gitignore`, porque o repositório é público). Ele só vai para a Vercel no deploy feito pela CLI e é servido por `/awards/resultados/musica` apenas para quem tem sessão válida. Sem o arquivo, a apresentação roda normalmente, só que sem música. A apresentação se adapta ao celular em pé.
+Antes do dia, só o Robert vê a apresentação, em **Organização → Simulação** (com os temas atuais e votos fictícios; há um "Modo ensaio" para liberar o pular). A apresentação tem música de fundo em loop, que abaixa sozinha em cada revelação de resultado. Os efeitos sonoros são sintetizados no navegador, sem sons crescentes. O mp3 fica em `media/musica-cerimonia.mp3` e é servido por `/awards/resultados/musica` apenas para quem tem sessão válida. Sem o arquivo, a apresentação roda normalmente, só que sem música. A apresentação se adapta ao celular em pé.
 
 Para um ambiente Supabase novo, crie no Storage o bucket privado `awards-avatars`, limitado a `image/webp` e 1 MB por objeto. A aplicação aceita JPG, PNG e WebP de até 3 MB e grava a versão quadrada em WebP pelo servidor.
 
