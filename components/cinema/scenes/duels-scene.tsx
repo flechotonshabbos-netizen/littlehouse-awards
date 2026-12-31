@@ -21,7 +21,6 @@ export function DuelsScene() {
       return [
         { at: at + 0.35, run: () => { audio.whoosh(0.5, true, 0.35); } },
         { at: at + 1.3, run: () => { audio.impact(1.4); fx.shockwave(0.5, 0.45, '#ffffff', true); fx.shake(1.3); fx.flash(0.6); } },
-        { at: at + 2.2, run: () => audio.duck(3.6) },
         { at: at + 2.4, run: () => { for (let step = 0; step < 10; step += 1) window.setTimeout(() => audio.tick(0, 0.1), step * 110); } },
         ...(total ? [{ at: at + 4.1, run: () => {
           audio.pop(0);

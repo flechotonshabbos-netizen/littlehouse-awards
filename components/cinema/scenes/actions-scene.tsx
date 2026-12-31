@@ -129,7 +129,6 @@ export function ActionsScene() {
     { at: line.totalAt, run: () => { audio.impact(1.2); fx.shockwave(0.5, 0.75, '#f4ce85', true); fx.shake(0.8); } },
     ...stats.awards.flatMap((item, order) => [
       { at: line.awardAt(order), run: () => audio.whoosh(0.4, false, 0.3) },
-      { at: line.awardAt(order) + 0.4, run: () => audio.duck(3.4) },
       ...hits[item.id].map((offset, hitIndex) => ({ at: line.awardAt(order) + offset, run: () => hitFx(item.id, hitIndex, { audio, fx }) })),
       { at: line.awardAt(order) + 2.2, run: () => { audio.impact(0.7); audio.pop(0); } },
     ]),

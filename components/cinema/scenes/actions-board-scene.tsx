@@ -20,7 +20,6 @@ export function ActionsBoardScene() {
   useCues([
     ...(liked.length ? [
       { at: line.likedAt, run: () => audio.whoosh(0.5, false, 0.3) },
-      { at: flashAt - 0.4, run: () => audio.duck(3.2) },
       { at: flashAt, run: () => { audio.shutter(); fx.flash(1); } },
       { at: flashAt + 0.35, run: () => { audio.shutter(); fx.flash(0.6); } },
       { at: flashAt + 0.9, run: () => { audio.impact(1); audio.sparkle(12); fx.emojiBurst(0.5, 0.45, ['❤️', '📸', '✨'], 20); fx.shockwave(0.5, 0.45); } },

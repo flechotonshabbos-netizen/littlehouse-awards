@@ -50,7 +50,6 @@ export function ThemesScene() {
     { at: 0.1, run: () => { audio.impact(1); audio.whoosh(0.6, true, 0.4); fx.shockwave(0.5, 0.3); fx.shake(0.6); } },
     ...(line.podium ? [
       { at: line.intro + 0.7, run: () => audio.whoosh(0.7, true, 0.3) },
-      { at: line.intro + 2.8, run: () => audio.duck(9.5) },
       { at: line.intro + 3.2, run: () => { audio.impact(1); audio.chime([0, 4, 7]); fx.burst(0.5, 0.65, 80); fx.shake(0.8); } },
       { at: line.intro + 6.6, run: () => { audio.impact(1.2); audio.chime([0, 4, 7, 12]); fx.burst(0.5, 0.5, 110); fx.shake(1.1); } },
       { at: line.intro + 10.4, run: () => {
@@ -64,7 +63,6 @@ export function ThemesScene() {
       const options = entry.optionResults ?? entry.winners;
       return [
         { at: at + 0.1, run: () => audio.whoosh(0.55, true, 0.3) },
-        { at: at + 1, run: () => audio.duck(3.4) },
         ...(options.some((option) => option.votes > 0) ? [
           { at: at + 1.2, run: () => { for (let step = 0; step < 6; step += 1) window.setTimeout(() => audio.tick(0, 0.1), step * 90); } },
           { at: at + 3.1, run: () => { audio.pop(0); audio.sparkle(8); fx.burst(0.5, 0.52, 70, 1); fx.sparks(0.5, 0.6, 24); } },
