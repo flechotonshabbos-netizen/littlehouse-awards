@@ -73,6 +73,7 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], social
   const [t, setT] = useState(0);
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [musicOn, setMusicOn] = useState(false);
   const [storedUnlock, setStoredUnlock] = useState(false);
   const [rehearsal, setRehearsal] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -152,7 +153,8 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], social
   }, [stage, paused, scenes, goTo]);
 
   const leave = useCallback(() => {
-    audio.stopAll();
+    // A música continua de fundo nos resultados; se estava pausado, volta a tocar.
+    audio.resume();
     fx.clear();
     setStage('done');
     setPaused(false);
@@ -163,6 +165,7 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], social
     await audio.start();
     audio.setMuted(muted);
     audio.startMusic(musicPath);
+    setMusicOn(true);
     clock.current = { t: 0, index: 0 };
     setSceneIndex(0);
     setT(0);
@@ -254,6 +257,11 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], social
     return (
       <>
         <div className="cin-replay">
+          {musicOn && (
+            <button type="button" className="button button-quiet" onClick={toggleMute}>
+              {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />} {muted ? 'Ligar música' : 'Desligar música'}
+            </button>
+          )}
           <button type="button" className="button button-outline" onClick={() => setStage('idle')}>
             <RotateCcw size={16} aria-hidden="true" /> Rever apresentação
           </button>

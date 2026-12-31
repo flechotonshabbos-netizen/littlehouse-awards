@@ -55,7 +55,7 @@
 .cin-controls button:hover:enabled { border-color: var(--gold); background: #3a2814; }
 .cin-controls .cin-skip { font-size: .85rem; }
 .cin-paused { position: absolute; z-index: 5; inset: 0; display: grid; place-content: center; justify-items: center; gap: .6rem; color: var(--gold-bright); background: #000000a0; font: 600 calc(var(--u) * 4) var(--serif); letter-spacing: .2em; text-transform: uppercase; }
-.cin-replay { display: flex; justify-content: flex-end; width: calc(100% - 2 * var(--inset, 1.5rem)); max-width: 94rem; margin: 1rem auto 0; }
+.cin-replay { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; width: calc(100% - 2 * var(--inset, 1.5rem)); max-width: 94rem; margin: 1rem auto 0; }
 
 /* Intro */
 .cin-beams { position: absolute; inset: 0; display: grid; place-items: center; mix-blend-mode: screen; }

@@ -1,9 +1,10 @@
 // Motor de áudio da apresentação: efeitos pontuais sintetizados com Web Audio
-// e uma música de fundo que abaixa nos momentos de resultado.
+// e uma música de fundo sempre tocando baixinho, com uma leve abaixada nos resultados.
 // Sem sons crescentes (risers, rufares, escalas subindo).
 
-const musicLevel = 0.55;
-const duckedLevel = 0.16;
+// Volume da música: baixo o bastante para os efeitos aparecerem por cima.
+const musicLevel = 0.3;
+const duckedLevel = 0.2;
 
 export class CinemaAudio {
   private ctx: AudioContext | null = null;
@@ -72,9 +73,14 @@ export class CinemaAudio {
     const now = ctx.currentTime;
     this.duckUntil = 0;
     gain.cancelScheduledValues(now);
+    // Já tocando (ex.: "Rever apresentação"): segue a música sem recomeçar.
+    if (!this.music.paused) {
+      gain.setValueAtTime(gain.value, now);
+      gain.linearRampToValueAtTime(musicLevel, now + 0.5);
+      return;
+    }
     gain.setValueAtTime(0.0001, now);
     gain.linearRampToValueAtTime(musicLevel, now + 2.5);
-    this.music.currentTime = 0;
     void this.music.play().catch(() => {});
   }
 
@@ -121,7 +127,7 @@ export class CinemaAudio {
   }
 
   stopAll() {
-    // Os efeitos são curtos; só a música continua tocando.
+    // Os efeitos são curtos; só a música precisa parar (ao sair da página).
     this.stopMusic();
   }
 
