@@ -34,10 +34,12 @@ async function discardPhoto(photoId: string) {
   }
 }
 
-export async function downloadGuestPhoto(session: string, photoId: string) {
-  if (!await callAwards('awards_avatar_visible', { p_session_hash: session, p_photo_id: photoId })) {
-    return null;
-  }
+// Sem sessão, a foto só aparece depois da revelação (apresentação pública).
+export async function downloadGuestPhoto(session: string | null, photoId: string) {
+  const visible = session
+    ? await callAwards('awards_avatar_visible', { p_session_hash: session, p_photo_id: photoId })
+    : await callAwards('awards_public_avatar_visible', { p_photo_id: photoId });
+  if (!visible) return null;
   const { data, error } = await bucket().download(photoKey(photoId));
   return error ? null : data;
 }

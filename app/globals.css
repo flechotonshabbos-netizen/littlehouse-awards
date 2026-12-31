@@ -237,6 +237,7 @@ svg { flex-shrink: 0; }
 .entry-intro { max-width: 23rem; color: var(--muted); font-size: 1.05rem; line-height: 1.6; }
 
 .sign-in-form { display: grid; gap: .65rem; width: min(100%, 22.5rem); margin-top: 1.55rem; }
+.entry-watch { width: min(100%, 22.5rem); justify-content: center; margin-top: 1.4rem; padding-block: .85rem; font-size: 1rem; }
 .sign-in-form > label, .composer label, .composer legend { color: var(--text); font-size: .9rem; font-weight: 575; }
 
 .code-field {

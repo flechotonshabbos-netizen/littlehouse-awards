@@ -156,6 +156,13 @@ export type CinemaGuest = {
   likeCount: number;
 };
 export type CinemaSocial = { days: QueridometroDay[]; guests: CinemaGuest[] };
+export type PublicCinema = {
+  revealAt: string;
+  results: AwardsResults;
+  duels: Duel[];
+  queridometro: QueridometroTotal[];
+  social: CinemaSocial;
+};
 export type Queridometro = {
   viewer: DashboardBase['viewer'];
   today: string;

@@ -4,15 +4,23 @@ import { callAwards, getSessionHash } from '@/lib/backend';
 
 export const runtime = 'nodejs';
 
-// Música de fundo da apresentação: só para convidados com sessão válida.
+// Música de fundo da apresentação: para convidados com sessão válida
+// ou, depois da revelação, para quem assiste à apresentação pública.
 const musicPath = path.join(process.cwd(), 'media', 'musica-cerimonia.mp3');
 let cached: Buffer | null = null;
 
-export async function GET(request: Request) {
+async function canListen() {
   const session = await getSessionHash();
-  if (!session) return new Response(null, { status: 404 });
-  const valid = await callAwards('awards_tutorial_seen', { p_session_hash: session }).catch(() => null);
-  if (valid === null) return new Response(null, { status: 404 });
+  if (session) {
+    const valid = await callAwards('awards_tutorial_seen', { p_session_hash: session }).catch(() => null);
+    if (valid !== null) return true;
+  }
+  const schedule = await callAwards('awards_public_schedule', {}).catch(() => null);
+  return Boolean(schedule && Date.now() >= Date.parse(schedule.revealAt));
+}
+
+export async function GET(request: Request) {
+  if (!await canListen()) return new Response(null, { status: 404 });
 
   cached ??= await readFile(musicPath).catch(() => null);
   if (!cached) return new Response(null, { status: 404 });
