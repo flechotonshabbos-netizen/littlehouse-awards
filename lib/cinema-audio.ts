@@ -1,5 +1,9 @@
-// Motor de áudio da apresentação: só efeitos pontuais sintetizados com Web Audio.
-// Sem trilha e sem sons crescentes (risers, rufares, escalas subindo).
+// Motor de áudio da apresentação: efeitos pontuais sintetizados com Web Audio
+// e uma música de fundo que abaixa nos momentos de resultado.
+// Sem sons crescentes (risers, rufares, escalas subindo).
+
+const musicLevel = 0.55;
+const duckedLevel = 0.16;
 
 export class CinemaAudio {
   private ctx: AudioContext | null = null;
@@ -8,6 +12,9 @@ export class CinemaAudio {
   private reverb!: ConvolverNode;
   private noise!: AudioBuffer;
   private muted = false;
+  private music: HTMLAudioElement | null = null;
+  private musicGain: GainNode | null = null;
+  private duckUntil = 0;
 
   get ready() {
     return this.ctx !== null;
@@ -49,6 +56,55 @@ export class CinemaAudio {
     if (this.ctx.state === 'suspended') await this.ctx.resume();
   }
 
+  // Música de fundo em loop, ligada ao mesmo master (o botão de som também a silencia).
+  startMusic(src: string) {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    if (!this.music) {
+      const music = new Audio(src);
+      music.loop = true;
+      music.preload = 'auto';
+      this.music = music;
+      this.musicGain = ctx.createGain();
+      ctx.createMediaElementSource(music).connect(this.musicGain).connect(this.master);
+    }
+    const gain = this.musicGain!.gain;
+    const now = ctx.currentTime;
+    this.duckUntil = 0;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(0.0001, now);
+    gain.linearRampToValueAtTime(musicLevel, now + 2.5);
+    this.music.currentTime = 0;
+    void this.music.play().catch(() => {});
+  }
+
+  // Abaixa a música por `hold` segundos (resultados sendo revelados) e volta devagar.
+  duck(hold = 3) {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicGain) return;
+    const now = ctx.currentTime;
+    const gain = this.musicGain.gain;
+    const wasDucked = this.duckUntil > now;
+    this.duckUntil = Math.max(this.duckUntil, now + hold);
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    if (!wasDucked) gain.linearRampToValueAtTime(duckedLevel, now + 0.4);
+    else gain.linearRampToValueAtTime(duckedLevel, now + 0.05);
+    gain.setValueAtTime(duckedLevel, this.duckUntil);
+    gain.linearRampToValueAtTime(musicLevel, this.duckUntil + 1.6);
+  }
+
+  private stopMusic() {
+    const ctx = this.ctx;
+    if (!ctx || !this.music || !this.musicGain) return;
+    const music = this.music;
+    const now = ctx.currentTime;
+    this.musicGain.gain.cancelScheduledValues(now);
+    this.musicGain.gain.setValueAtTime(this.musicGain.gain.value, now);
+    this.musicGain.gain.linearRampToValueAtTime(0.0001, now + 0.6);
+    window.setTimeout(() => music.pause(), 650);
+  }
+
   setMuted(muted: boolean) {
     this.muted = muted;
     if (this.ctx) this.master.gain.setTargetAtTime(muted ? 0 : 0.9, this.ctx.currentTime, 0.05);
@@ -56,14 +112,17 @@ export class CinemaAudio {
 
   pause() {
     void this.ctx?.suspend();
+    this.music?.pause();
   }
 
   resume() {
     void this.ctx?.resume();
+    if (this.music && this.musicGain && this.musicGain.gain.value > 0.001) void this.music.play().catch(() => {});
   }
 
   stopAll() {
-    // Nada contínuo para parar: os efeitos são curtos.
+    // Os efeitos são curtos; só a música continua tocando.
+    this.stopMusic();
   }
 
   private out(node: AudioNode, wet = 0.25) {
@@ -184,6 +243,7 @@ export class CinemaAudio {
   fanfare() {
     const ctx = this.ctx;
     if (!ctx) return;
+    this.duck(4);
     const now = ctx.currentTime;
     const chords: [number, number[], number][] = [
       [0, [0, 4, 7], 0.34], [0.34, [0, 4, 7], 0.34], [0.68, [5, 9, 12], 0.34], [1.02, [7, 11, 14, 19], 1.6],
@@ -355,6 +415,7 @@ export class CinemaAudio {
   explosion() {
     const ctx = this.ctx;
     if (!ctx) return;
+    this.duck(2.5);
     const now = ctx.currentTime;
     this.impact(1.6);
     this.hiss(now, 1.6, 0.8, 'lowpass', 900, 0.5, 0.6);

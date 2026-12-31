@@ -24,7 +24,7 @@ export function HouseScene() {
       const at = line.revealAt(place);
       const first = place === 1;
       return [
-        { at: at - (first ? 1.1 : 0), run: () => { if (first) fx.flash(0.2); } },
+        { at: at - (first ? 1.1 : 0.8), run: () => { audio.duck(first ? 6 : 3); if (first) fx.flash(0.2); } },
         { at, run: () => {
           audio.impact(first ? 1.8 : 1.1);
           fx.shockwave(place === 2 ? 0.27 : place === 1 ? 0.5 : 0.73, 0.55, first ? '#ffe8a8' : '#c5ccd7', first);

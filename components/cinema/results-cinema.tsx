@@ -29,6 +29,7 @@ import type { CinemaData, SceneId } from '@/lib/cinema-timeline';
 import type { AwardsResults, CinemaSocial, Duel, QueridometroTotal } from '@/lib/types';
 
 const unlockKey = 'littlehouse-cinema-unlocked-v1';
+const musicPath = '/awards/resultados/musica';
 const sceneViews: Record<SceneId, () => ReactNode> = {
   intro: () => <IntroScene />,
   stats: () => <StatsScene />,
@@ -161,6 +162,7 @@ export function ResultsCinema({ dashboard, duels = [], queridometro = [], social
   const start = useCallback(async () => {
     await audio.start();
     audio.setMuted(muted);
+    audio.startMusic(musicPath);
     clock.current = { t: 0, index: 0 };
     setSceneIndex(0);
     setT(0);

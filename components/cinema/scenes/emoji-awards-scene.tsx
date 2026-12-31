@@ -88,6 +88,7 @@ export function EmojiAwardsScene() {
       { at: line.awardAt(order), run: () => { audio.whoosh(0.4, false, 0.25); if (item.id === 'bomb') audio.tick(0, 0.2); } },
       ...(item.id === 'bomb' ? [0.4, 0.8].map((offset) => ({ at: line.awardAt(order) + offset, run: () => audio.tick(0, 0.2) })) : []),
       ...(item.id === 'cookie' ? [0.4, 0.8].map((offset) => ({ at: line.awardAt(order) + offset, run: () => audio.crunch() })) : []),
+      { at: line.awardAt(order) + hitAt - 0.4, run: () => audio.duck(2.8) },
       { at: line.awardAt(order) + hitAt, run: () => hit(item.id, { audio, fx }) },
       { at: line.awardAt(order) + hitAt + 0.9, run: () => { audio.impact(0.7); audio.pop(0); } },
     ]),

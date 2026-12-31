@@ -11,3 +11,6 @@ next-env.d.ts
 .vercel/
 supabase/.branches/
 supabase/.temp/
+
+# Música da cerimônia: vai só no deploy pela CLI, nunca para o repositório público.
+media/*.mp3

@@ -18,7 +18,7 @@ export function QueridoPodiumScene() {
   useCues([
     { at: 0.1, run: () => { audio.impact(0.9); audio.chime([0, 4, 7, 12], 0, 0.14); fx.emojiRain(['❤️', '💖'], 24); } },
     ...hearts.flatMap((_, rank) => [
-      { at: line.revealAt(rank) - 0.7, run: () => audio.heartbeat(0.7) },
+      { at: line.revealAt(rank) - 0.7, run: () => { audio.duck(rank === 0 ? 4.5 : 2.6); audio.heartbeat(0.7); } },
       { at: line.revealAt(rank), run: () => {
         audio.impact(rank === 0 ? 1.5 : 0.9); fx.shake(rank === 0 ? 1.3 : 0.6);
         const x = rank === 0 ? 0.5 : rank === 1 ? 0.28 : 0.72;
@@ -30,7 +30,7 @@ export function QueridoPodiumScene() {
       } },
     ]),
     ...(balance ? [
-      { at: line.balanceAt + 0.1, run: () => { audio.whoosh(0.6, false, 0.4); fx.shockwave(0.5, 0.5, '#ffffff'); } },
+      { at: line.balanceAt + 0.1, run: () => { audio.duck(4.8); audio.whoosh(0.6, false, 0.4); fx.shockwave(0.5, 0.5, '#ffffff'); } },
       { at: line.balanceAt + 1.2, run: () => { audio.impact(1); audio.sparkle(10); fx.emojiBurst(0.27, 0.5, ['❤️', '😍'], 16); } },
       { at: line.balanceAt + 2.4, run: () => { audio.explosion(); fx.emojiBurst(0.73, 0.5, ['💣', '🐍', '💔'], 16); fx.shake(1); } },
     ] : []),
